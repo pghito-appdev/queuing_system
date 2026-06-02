@@ -1,0 +1,125 @@
+﻿@keyframes float {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+.card-enter {
+    animation: slideInUp 0.6s ease-out forwards;
+    opacity: 0;
+}
+
+.generate-btn {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 6px 30px rgba(95, 3, 4, 0.4);
+}
+
+    .generate-btn:hover:not(:disabled) {
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: 0 12px 40px rgba(95, 3, 4, 0.6);
+    }
+
+    .generate-btn:active:not(:disabled) {
+        transform: translateY(-2px) scale(1);
+    }
+
+.terminal-card {
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: 3px solid transparent;
+    background: var(--pgh-white);
+}
+
+    .terminal-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--pgh-gold);
+        box-shadow: 0 8px 25px rgba(242, 176, 46, 0.3);
+    }
+
+    .terminal-card.selected {
+        border-color: var(--pgh-maroon-primary);
+        background: linear-gradient(135deg, rgba(95, 3, 4, 0.05), rgba(242, 176, 46, 0.05));
+        box-shadow: 0 6px 20px rgba(95, 3, 4, 0.3);
+    }
+
+    .terminal-card .icon {
+        font-size: 3rem;
+        margin-bottom: 0.5rem;
+    }
+
+.floating-icon {
+    animation: float 3s ease-in-out infinite;
+}
+
+.info-badge {
+    display: inline-block;
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 25px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.modal-backdrop-blur {
+    backdrop-filter: blur(12px);
+    background: rgba(0, 0, 0, 0.7) !important;
+}
+
+.confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: var(--pgh-gold);
+    animation: confetti-fall 3s ease-out forwards;
+}
+
+@keyframes confetti-fall {
+    to {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+.pulse-ring {
+    animation: pulseRing 2s ease-out infinite;
+}
+
+@keyframes pulseRing {
+    0% {
+        box-shadow: 0 0 0 0 rgba(242, 176, 46, 0.7);
+    }
+
+    70% {
+        box-shadow: 0 0 0 30px rgba(242, 176, 46, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(242, 176, 46, 0);
+    }
+}

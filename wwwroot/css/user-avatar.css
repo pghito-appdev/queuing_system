@@ -1,0 +1,175 @@
+/* Force avatar to upper right corner */
+.user-avatar-container {
+    position: fixed !important;
+    top: 1rem !important;
+    right: 1rem !important;
+    left: auto !important;
+    bottom: auto !important;
+    z-index: 9999 !important;
+    margin: 0 !important;
+    transform: none !important;
+}
+
+.user-avatar-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 0.5rem 0.75rem;
+    border-radius: 2rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border: 2px solid transparent;
+}
+
+.user-avatar-button:hover {
+    background: rgba(255, 255, 255, 1);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+    border-color: var(--pgh-gold);
+    transform: translateY(-2px);
+}
+
+.user-avatar-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--pgh-maroon) 0%, var(--pgh-maroon-dark) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--pgh-gold);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.user-avatar-initials {
+    color: var(--pgh-gold);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.user-avatar-arrow {
+    color: var(--pgh-maroon);
+    transition: transform 0.2s ease;
+}
+
+.user-avatar-button:hover .user-avatar-arrow {
+    transform: translateY(2px);
+}
+
+/* Dropdown Menu - positioned relative to container */
+.user-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    left: auto;
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    min-width: 280px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 2px solid var(--pgh-gold);
+    overflow: hidden;
+    z-index: 10000;
+}
+
+.user-dropdown-menu.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.user-dropdown-header {
+    background: linear-gradient(135deg, var(--pgh-maroon) 0%, var(--pgh-maroon-dark) 100%);
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.user-dropdown-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--pgh-gold);
+    flex-shrink: 0;
+}
+
+.user-dropdown-initials {
+    color: var(--pgh-gold);
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.user-dropdown-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.user-dropdown-name {
+    color: var(--pgh-gold);
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-dropdown-role {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+.user-dropdown-divider {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--pgh-gold), transparent);
+    margin: 0;
+}
+
+.user-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    color: var(--pgh-maroon);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.user-dropdown-item:hover {
+    background: linear-gradient(90deg, rgba(242, 176, 46, 0.1), rgba(242, 176, 46, 0.2));
+    padding-left: 1.5rem;
+}
+
+.user-dropdown-item svg {
+    color: var(--pgh-maroon);
+    flex-shrink: 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .user-avatar-container {
+        top: 0.5rem !important;
+        right: 0.5rem !important;
+    }
+    
+    .user-dropdown-menu {
+        min-width: 240px;
+        right: -0.5rem;
+    }
+}

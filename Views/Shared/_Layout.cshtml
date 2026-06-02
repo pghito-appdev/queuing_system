@@ -1,0 +1,53 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Queuing</title>
+    <script type="importmap"></script>
+    <link rel="icon" type="image/png" href="~/lib/image/pgh logo.png" />
+    <!-- App / vendor CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link href="~/css/logo.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/Queuing.styles.css" asp-append-version="true" />
+    <script src="~/lib/tailwindcss/tailwindcss.js"></script>
+    <!-- DataTables CSS (shared) -->
+    <link href="~/css/datatables/jquery.datatables.min.css" rel="stylesheet" />
+    @* Include User Avatar CSS for all pages except Home *@
+    @if ((ViewContext.RouteData.Values["controller"]?.ToString() != "Home" ||
+        ViewContext.RouteData.Values["action"]?.ToString() != "Index") &&
+        ViewContext.RouteData.Values["controller"]?.ToString() != "GenerateNumber")
+    {
+        <link rel="stylesheet" href="~/css/user-avatar.css" asp-append-version="true" />
+    }
+</head>
+<body>
+    @* Render User Avatar on all pages except Home/Index *@
+    @if ((ViewContext.RouteData.Values["controller"]?.ToString() != "Home" ||
+        ViewContext.RouteData.Values["action"]?.ToString() != "Index") &&
+        ViewContext.RouteData.Values["controller"]?.ToString() != "GenerateNumber")
+    {
+        @await Html.PartialAsync("_UserAvatar")
+    }
+    <header>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- Shared JS libraries (single place, keep order) -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/signalr/signalr.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <!-- DataTables JS must be loaded after jQuery -->
+    <script src="~/js/datatables/jquery.datatables.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

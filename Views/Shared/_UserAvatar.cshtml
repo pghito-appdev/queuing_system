@@ -1,0 +1,270 @@
+@* ENHANCED USER AVATAR DROPDOWN COMPONENT *@
+<style>
+    :root {
+        --pgh-maroon: #5F0304;
+        --pgh-maroon-dark: #3d0102;
+        --pgh-gold: #F2B02E;
+        --pgh-gold-light: #ffd464;
+        --status-online: #10B981;
+    }
+
+    .user-avatar-container {
+        position: relative;
+        display: inline-block;
+    }
+
+    .user-avatar-button {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        position: relative;
+        outline: none;
+        user-select: none;
+    }
+
+    .user-avatar-circle {
+        width: 36px;
+        height: 36px;
+        background: var(--pgh-maroon);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 600;
+        position: relative;
+    }
+
+    .user-avatar-initials {
+        font-size: 14px;
+    }
+
+    .user-avatar-status-indicator {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 9px;
+        height: 9px;
+        background: var(--status-online);
+        border: 2px solid #fff;
+        border-radius: 50%;
+    }
+
+    .user-avatar-arrow {
+        transition: transform 0.25s ease;
+    }
+
+    .ripple-effect {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: rgba(255, 255, 255, 0.4);
+        border-radius: 50%;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0);
+    }
+
+    .user-dropdown-menu {
+        position: absolute;
+        right: 0;
+        top: 120%;
+        width: 260px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 20px 40px rgba(0,0,0,.15);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: all 0.25s ease;
+        z-index: 999;
+    }
+
+        .user-dropdown-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+    .user-dropdown-header {
+        display: flex;
+        padding: 16px;
+        border-bottom: 1px solid #eee;
+        gap: 12px;
+    }
+
+    .user-dropdown-avatar {
+        width: 42px;
+        height: 42px;
+        background: var(--pgh-maroon-dark);
+        color: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        font-weight: 600;
+    }
+
+    .user-dropdown-status {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 10px;
+        height: 10px;
+        background: var(--status-online);
+        border-radius: 50%;
+        border: 2px solid #fff;
+    }
+
+    .user-dropdown-info {
+        font-size: 13px;
+    }
+
+    .user-dropdown-name {
+        font-weight: 600;
+    }
+
+    .user-dropdown-role {
+        color: #666;
+        font-size: 12px;
+    }
+
+    .user-dropdown-email {
+        color: #999;
+        font-size: 11px;
+    }
+
+    .user-dropdown-section {
+        padding: 8px;
+    }
+
+    .user-dropdown-item {
+        width: 100%;
+        padding: 10px 12px;
+        border: none;
+        background: none;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+        .user-dropdown-item:hover,
+        .user-dropdown-item:focus {
+            background: #f3f4f6;
+            outline: none;
+        }
+
+    .logout-item {
+        color: #b91c1c;
+    }
+</style>
+
+<div class="user-avatar-container">
+    <div class="user-avatar-button" tabindex="0" role="button" aria-expanded="false">
+        <div class="user-avatar-circle">
+            <span class="user-avatar-initials">@(User.Identity.Name?.Substring(0, 2).ToUpper() ?? "U")</span>
+            <div class="user-avatar-status-indicator"></div>
+        </div>
+        <svg class="user-avatar-arrow" width="12" height="8" viewBox="0 0 12 8">
+            <path d="M1 1L6 6L11 1" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <div class="ripple-effect"></div>
+    </div>
+
+    <div id="userDropdown" class="user-dropdown-menu">
+        <div class="user-dropdown-header">
+            <div class="user-dropdown-avatar">
+                @(User.Identity.Name?.Substring(0, 2).ToUpper() ?? "U")
+                <div class="user-dropdown-status"></div>
+            </div>
+            <div class="user-dropdown-info">
+                <div class="user-dropdown-name">@(User.Identity.Name)</div>
+                <div class="user-dropdown-role">@(ViewBag.UserRole ?? "User")</div>
+                <div class="user-dropdown-email">@(ViewBag.UserEmail ?? "")</div>
+            </div>
+        </div>
+
+        <div class="user-dropdown-section">
+            <form method="post" action="/Account/Logout">
+                @Html.AntiForgeryToken()
+                <button class="user-dropdown-item logout-item" type="submit">
+                    Sign Out
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script>
+    let isDropdownOpen = false;
+
+    function toggleDropdown(e) {
+        if (e) e.stopPropagation();
+
+        isDropdownOpen = !isDropdownOpen;
+
+        $('#userDropdown').toggleClass('show', isDropdownOpen);
+        $('.user-avatar-button').attr('aria-expanded', isDropdownOpen);
+        $('.user-avatar-arrow').css('transform', isDropdownOpen ? 'rotate(180deg)' : 'rotate(0)');
+    }
+
+    function createRipple(e) {
+        const ripple = $('.ripple-effect');
+        const rect = e.currentTarget.getBoundingClientRect();
+
+        ripple.css({
+            left: e.clientX - rect.left,
+            top: e.clientY - rect.top,
+            opacity: 1,
+            transform: 'translate(-50%, -50%) scale(0)'
+        });
+
+        setTimeout(() => {
+            ripple.css({
+                transform: 'translate(-50%, -50%) scale(4)',
+                opacity: 0
+            });
+        }, 10);
+    }
+
+    $(document).ready(function () {
+
+        $('.user-avatar-button').on('mousedown', function (e) {
+            createRipple(e);
+            toggleDropdown(e);
+        });
+
+        $('.user-avatar-button').on('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleDropdown(e);
+            }
+            if (e.key === 'Escape') {
+                isDropdownOpen = false;
+                $('#userDropdown').removeClass('show');
+            }
+        });
+
+        $('#userDropdown').on('mousedown', function (e) {
+            e.stopPropagation();
+        });
+
+        $(document).on('mousedown', function (e) {
+            if (!isDropdownOpen) return;
+
+            const container = document.querySelector('.user-avatar-container');
+            if (!container.contains(e.target)) {
+                isDropdownOpen = false;
+                $('#userDropdown').removeClass('show');
+                $('.user-avatar-arrow').css('transform', 'rotate(0)');
+                $('.user-avatar-button').attr('aria-expanded', 'false');
+            }
+        });
+    });
+</script>

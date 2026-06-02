@@ -1,0 +1,107 @@
+﻿@{
+    ViewData["Title"] = "Department Workflow";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/department-process.css" />
+</head>
+
+<body>
+
+    <!-- PGH Logo -->
+    <div style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:100;">
+        <div style="width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;overflow:hidden;">
+            <img src="~/lib/image/pgh logo.png" alt="PGH Logo" style="width:80%;height:80%;object-fit:contain;" />
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <div>
+            <h1>⚙️ Department Workflow</h1>
+            <p>Configure multi-step queue processes per department</p>
+        </div>
+        <a href="/Admin" class="btn-back">← Back to Admin</a>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <div class="main-layout">
+
+        <!-- LEFT: Department List -->
+        <div class="dept-panel">
+            <div class="dept-panel-header">
+                🏢 Departments
+            </div>
+            <div class="dept-search">
+                <input type="text" id="deptSearchInput" placeholder="🔍 Search departments..." />
+            </div>
+            <div class="dept-list" id="deptList">
+                <div class="dept-empty">Loading departments...</div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Workflow Editor -->
+        <div class="workflow-panel" id="workflowPanel" style="position:relative;">
+
+            <!-- Empty state (no dept selected) -->
+            <div class="workflow-empty-state" id="workflowEmptyState">
+                <div class="workflow-empty-icon">👈</div>
+                <h3>Select a Department</h3>
+                <p>Choose a department from the left to configure its queue workflow steps.</p>
+            </div>
+
+            <!-- Editor (shown when dept selected) -->
+            <div id="workflowEditor" style="display:none;flex-direction:column;flex:1;">
+                <div class="workflow-panel-header">
+                    <div>
+                        <div class="workflow-panel-title">
+                            <span>📋</span>
+                            <span id="workflowDeptName">Workflow Steps</span>
+                        </div>
+                        <div class="workflow-panel-subtitle" id="workflowDeptSubtitle">Configure the queue steps for this department</div>
+                    </div>
+                    <button class="btn-save-workflow" id="btnSaveWorkflow" onclick="saveWorkflow()">
+                        <span id="saveBtnContent">💾 Save Workflow</span>
+                    </button>
+                </div>
+
+                <div class="workflow-body">
+                    <div class="info-bar">
+                        💡 Steps are processed <strong>in order</strong>. The last step automatically closes the queue.
+                        Toggle <strong>Forward to Next</strong> to control if a step passes the queue along when done.
+                    </div>
+
+                    <!-- Steps -->
+                    <div class="steps-container" id="stepsContainer">
+                        <!-- Rendered by JS -->
+                    </div>
+
+                    <!-- Add Step -->
+                    <div class="add-step-area">
+                        <button class="btn-add-step" onclick="addStep()">
+                            ＋ Add Step
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading overlay -->
+            <div class="loading-overlay" id="loadingOverlay" style="display:none;">
+                <div class="spinner"></div>
+                <span id="loadingText">Loading...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/datatables/jquery.datatables.min.js"></script>
+    <script src="~/js/department-process.js"></script>
+</body>
+</html>

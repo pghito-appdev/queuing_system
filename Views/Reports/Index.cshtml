@@ -1,0 +1,666 @@
+﻿@{
+    ViewData["Title"] = "Reports";
+}
+<link href="~/css/reports.css" rel="stylesheet" />
+
+<body style="
+    background: linear-gradient(135deg, var(--pgh-maroon-dark), var(--pgh-gray-900));
+    min-height: 100vh;
+    color: var(--pgh-white);
+">
+    <div class="pgh-logo-lower-right pgh-logo-floating">
+        <div class="pgh-logo-badge pgh-logo-badge-md pgh-logo-glow">
+            <img src="~/lib/image/pgh logo.png" alt="PGH Logo" class="pgh-logo-image" />
+        </div>
+    </div>
+    <!-- MAIN CONTAINER -->
+    <div class="max-w-6xl mx-auto p-6">
+
+        <!-- HEADER -->
+        <div class="header">
+            <div>
+                <h1>Queue Reports</h1>
+                <p>View and analyze queue performance metrics and activity</p>
+            </div>
+            <button id="btnBackToAdmin" class="btn btn-primary">
+                ← Back to Admin
+            </button>
+        </div>
+
+        <!-- MAIN PANEL -->
+        <div class="panel card-enter">
+            <div class="p-6">
+                <div class="max-w-6xl mx-auto pgh-container p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h1 class="text-xl pgh-header">Queue Reports</h1>
+                    </div>
+
+                    <!-- FILTERS -->
+                    <div class="filters-grid mb-4">
+                        <div class="filter-item">
+                            <label class="filter-label">Terminal</label>
+                            <select id="terminalSelect" class="pgh-select">
+                                <option value="">All Terminals</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-item">
+                            <label class="filter-label">User</label>
+                            <select id="userSelect" class="pgh-select">
+                                <option value="">All Users</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-item">
+                            <label class="filter-label">Period</label>
+                            <select id="periodSelect" class="pgh-select">
+                                <option value="daily">Daily</option>
+                                <option value="monthly">Monthly</option>
+                                <option value="yearly">Yearly</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-item filter-date-range">
+                            <label class="filter-label">Date Range</label>
+                            <div class="date-range-inputs">
+                                <input id="startDate" type="date" class="pgh-input" placeholder="Start Date" />
+                                <span class="date-separator">to</span>
+                                <input id="endDate" type="date" class="pgh-input" placeholder="End Date" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 mb-4">
+                        <button id="btnLoad" class="pgh-btn pgh-btn-primary">
+                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z"/>
+                                <path fill-rule="evenodd" d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"/>
+                            </svg>
+                            Load Report
+                        </button>
+                        <button id="btnExport" class="pgh-btn pgh-btn-cta">
+                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                                <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                            </svg>
+                            Export CSV
+                        </button>
+                    </div>
+
+                    <div class="mb-6 pgh-chart-wrap">
+                        <canvas id="reportChart" height="120"></canvas>
+                    </div>
+
+                    <div>
+                        <table id="reportTable" class="min-w-full table-auto border-collapse display">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="p-2 text-left">Terminal</th>
+                                    <th class="p-2 text-left">User</th>
+                                    <th class="p-2 text-left">Date</th>
+                                    <th class="p-2 text-left">Total</th>
+                                    <th class="p-2 text-left">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="5" class="p-4 text-center" style="color: var(--pgh-gray-700);">
+                                        Click "Load Report" to view report data
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ENHANCED MODAL FOR DETAILS -->
+            <div id="detailsModal" class="modal-backdrop" aria-hidden="true">
+                <div class="modal-container">
+                    <div class="modal-content-enhanced">
+                        <!-- Modal Header -->
+                        <div class="modal-header-enhanced">
+                            <div class="modal-title-section">
+                                <svg class="modal-icon" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                                    <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/>
+                                </svg>
+                                <div>
+                                    <h3 class="modal-title">Queue Entries</h3>
+                                    <p id="modalMeta" class="modal-subtitle"></p>
+                                </div>
+                            </div>
+                            <button id="modalClose" class="modal-close-btn" title="Close (ESC)">
+                                <svg width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Summary Cards -->
+                        <div id="modalSummary" class="modal-summary-cards">
+                            <div class="summary-card">
+                                <div class="summary-icon summary-icon-total">
+                                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3z"/>
+                                    </svg>
+                                </div>
+                                <div class="summary-details">
+                                    <div class="summary-label">Total Entries</div>
+                                    <div class="summary-value" id="summaryTotal">-</div>
+                                </div>
+                            </div>
+
+                            <div class="summary-card">
+                                <div class="summary-icon summary-icon-completed">
+                                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                                    </svg>
+                                </div>
+                                <div class="summary-details">
+                                    <div class="summary-label">Completed</div>
+                                    <div class="summary-value" id="summaryCompleted">-</div>
+                                </div>
+                            </div>
+
+                            <div class="summary-card">
+                                <div class="summary-icon summary-icon-waiting">
+                                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/>
+                                        <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z"/>
+                                    </svg>
+                                </div>
+                                <div class="summary-details">
+                                    <div class="summary-label">Waiting</div>
+                                    <div class="summary-value" id="summaryWaiting">-</div>
+                                </div>
+                            </div>
+
+                            <div class="summary-card">
+                                <div class="summary-icon summary-icon-in-progress">
+                                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M8 7V1h7v7H9z"/>
+                                        <path d="M1 8h7v7H1z"/>
+                                    </svg>
+                                </div>
+                                <div class="summary-details">
+                                    <div class="summary-label">In Progress</div>
+                                    <div class="summary-value" id="summaryInProgress">-</div>
+                                </div>
+                            </div>
+
+                            <div class="summary-card">
+                                <div class="summary-icon summary-icon-skipped">
+                                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                                        <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+                                    </svg>
+                                </div>
+                                <div class="summary-details">
+                                    <div class="summary-label">Skipped</div>
+                                    <div class="summary-value" id="summarySkipped">-</div>
+                                </div>
+                            </div>
+
+                            <div class="summary-card">
+                                <div class="summary-icon summary-icon-no-show">
+                                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                                        <path d="M10.297 4.297a1 1 0 0 1 0 1.415L8.414 8l1.883 1.883a1 1 0 0 1-1.415 1.415L8 9.414l-1.882 1.882a1 1 0 1 1-1.415-1.415L6.586 8 4.703 6.117a1 1 0 1 1 1.415-1.415L8 6.586l1.882-1.882a1 1 0 0 1 1.415 0z"/>
+                                    </svg>
+                                </div>
+                                <div class="summary-details">
+                                    <div class="summary-label">No Show</div>
+                                    <div class="summary-value" id="summaryNoShow">-</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="modal-actions">
+                            <button id="btnExportDetails" class="pgh-btn pgh-btn-cta" type="button">
+                                <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                                    <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                                </svg>
+                                Export Details CSV
+                            </button>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div id="modalLoading" class="modal-loading" style="display: none;">
+                            <div class="loading-spinner"></div>
+                            <p>Loading queue entries...</p>
+                        </div>
+
+                        <!-- Table Container with Fixed Header -->
+                        <div id="modalTableContainer" class="modal-table-container">
+                            <table id="detailsTable" class="modal-details-table">
+                                <thead>
+                                    <tr>
+                                        <th>Queue No</th>
+                                        <th>Terminal</th>
+                                        <th>User</th>
+                                        <th>Full Name</th>
+                                        <th>Created</th>
+                                        <th>Start</th>
+                                        <th>End</th>
+                                        <th>Status</th>
+                                        <th>Duration</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div id="modalEmpty" class="modal-empty-state" style="display: none;">
+                            <svg width="64" height="64" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+@section Scripts {
+
+    <script src="~/js/chart/chart.umd.min.js"></script>
+    <script>
+        $(function () {
+            const $terminalSelect = $('#terminalSelect');
+            const $userSelect = $('#userSelect');
+            const $periodSelect = $('#periodSelect');
+            const $startDate = $('#startDate');
+            const $endDate = $('#endDate');
+            const $btnLoad = $('#btnLoad');
+            const $btnExport = $('#btnExport');
+            const $btnExportDetails = $('#btnExportDetails');
+
+            let chart = null;
+            let table = null;
+            let currentDetailsParams = {};
+
+            function showMessage(text, type = 'info') {
+                alert(text);
+            }
+
+            function loadTerminals() {
+                $.get('/Reports/GetTerminalsApi').done(function (list) {
+                    $terminalSelect.empty().append('<option value="">All Terminals</option>');
+                    list.forEach(t => {
+                        $terminalSelect.append(`<option value="${t.id}">${escapeHtml(t.text)}</option>`);
+                    });
+                }).fail(function () {
+                    showMessage('Failed to load terminals', 'error');
+                });
+            }
+
+            function loadUsers() {
+                $.get('/Reports/GetUsersApi').done(function (list) {
+                    $userSelect.empty().append('<option value="">All Users</option>');
+                    list.forEach(u => {
+                        $userSelect.append(`<option value="${u.id}">${escapeHtml(u.text)} - ${escapeHtml(u.fullName)}</option>`);
+                    });
+                }).fail(function () {
+                    showMessage('Failed to load users', 'error');
+                });
+            }
+
+            function escapeHtml(s) {
+                return String(s || '').replace(/[&<>"'`=\/]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; });
+            }
+
+            function loadReport() {
+                const period = $periodSelect.val();
+                const terminalId = $terminalSelect.val();
+                const userId = $userSelect.val();
+                const start = $startDate.val();
+                const end = $endDate.val();
+
+                const params = { period: period, start: start, end: end };
+                
+                if (terminalId && terminalId !== '') params.terminalId = terminalId;
+                if (userId && userId !== '') params.userId = userId;
+
+                const q = $.param(params);
+                
+                $('#reportTable tbody').html('<tr><td colspan="5" class="p-4 text-center">Loading...</td></tr>');
+                
+                $.get('/Reports/GetAggregatedApi?' + q)
+                    .done(function (items) {
+                        renderTable(items);
+                        buildChart(items);
+                    })
+                    .fail(function (xhr, status, error) {
+                        console.error('Failed to load report:', error);
+                        $('#reportTable tbody').html('<tr><td colspan="5" class="p-4 text-center" style="color: var(--pgh-maroon-primary);">Failed to load report. Please try again.</td></tr>');
+                        showMessage('Failed to load report', 'error');
+                    });
+            }
+
+            function renderTable(items) {
+                if (table) {
+                    table.destroy();
+                    table = null;
+                }
+
+                const statuses = Array.from(new Set(items.flatMap(i => i.statusCounts ? Object.keys(i.statusCounts) : []))).sort();
+                const headerCols = ['Terminal', 'User', 'Date', 'Total'];
+                headerCols.push(...statuses);
+                headerCols.push('Actions');
+
+                let html = '<thead><tr>';
+                headerCols.forEach(h => {
+                    html += `<th class="p-2 text-left">${escapeHtml(h)}</th>`;
+                });
+                html += '</tr></thead><tbody>';
+                
+                if (items.length === 0) {
+                    html += `<tr><td colspan="${headerCols.length}" class="p-4 text-center" style="color: var(--pgh-gray-700);">No data found for selected criteria</td></tr>`;
+                } else {
+                    items.forEach(i => {
+                        const terminalIdAttr = (i.terminalId !== undefined && i.terminalId !== null) ? i.terminalId : '';
+                        const terminalNameAttr = i.terminalName || 'Unassigned';
+                        const userIdAttr = (i.userId !== undefined && i.userId !== null) ? i.userId : '';
+                        const userNameAttr = i.userName || 'Unassigned';
+                        const userFullNameAttr = i.userFullName || 'Unassigned';
+                        
+                        html += `<tr data-terminalid="${terminalIdAttr}" data-terminalname="${escapeHtml(terminalNameAttr)}" data-userid="${userIdAttr}" data-username="${escapeHtml(userNameAttr)}" data-userfullname="${escapeHtml(userFullNameAttr)}" data-label="${escapeHtml(i.label)}">`;
+                        html += `<td class="p-2">${escapeHtml(i.terminalName)}</td>`;
+                        html += `<td class="p-2">${escapeHtml(i.userFullName)}</td>`;
+                        html += `<td class="p-2">${escapeHtml(i.label)}</td>`;
+                        html += `<td class="p-2">${i.count}</td>`;
+
+                        statuses.forEach(s => {
+                            const v = (i.statusCounts && i.statusCounts[s]) ? i.statusCounts[s] : 0;
+                            html += `<td class="p-2">${v}</td>`;
+                        });
+
+                        html += `<td class="p-2"><button class="pgh-btn pgh-btn-primary btn-details" type="button">View Details</button></td>`;
+                        html += '</tr>';
+                    });
+                }
+                html += '</tbody>';
+
+                $('#reportTable').html(html);
+
+                if (items.length > 0) {
+                    table = $('#reportTable').DataTable({
+                        paging: true,
+                        searching: true,
+                        order: [[0, 'asc']],
+                        pageLength: 25,
+                        autoWidth: false,
+                        columnDefs: [{ orderable: false, targets: -1 }]
+                    });
+                }
+            }
+
+            function buildChart(items) {
+                const labels = Array.from(new Set(items.map(i => i.label))).sort();
+                const perTerminal = {};
+                
+                items.forEach(i => {
+                    const terminalName = i.terminalName || 'Unassigned';
+                    if (!perTerminal[terminalName]) perTerminal[terminalName] = {};
+                    if (!perTerminal[terminalName][i.label]) perTerminal[terminalName][i.label] = 0;
+                    perTerminal[terminalName][i.label] += i.count;
+                });
+
+                const sortedTerminals = Object.keys(perTerminal).sort();
+                const datasets = sortedTerminals.map((name, idx) => {
+                    const data = labels.map(l => perTerminal[name][l] || 0);
+                    const color = getColor(idx);
+                    return {
+                        label: name,
+                        data,
+                        backgroundColor: color,
+                        borderColor: color,
+                        tension: 0.2,
+                        fill: false,
+                        pointRadius: 3
+                    };
+                });
+
+                const ctx = document.getElementById('reportChart').getContext('2d');
+
+                if (chart) {
+                    chart.data.labels = labels;
+                    chart.data.datasets = datasets;
+                    chart.update();
+                } else {
+                    chart = new Chart(ctx, {
+                        type: 'line',
+                        data: { labels, datasets },
+                        options: {
+                            responsive: true,
+                            interaction: { mode: 'index', intersect: false },
+                            stacked: false,
+                            plugins: {
+                                legend: { position: 'top' },
+                                title: {
+                                    display: true,
+                                    text: 'Queue Count by Terminal',
+                                    font: { size: 16, weight: 'bold' }
+                                }
+                            },
+                            scales: {
+                                x: { display: true, title: { display: true, text: 'Period' } },
+                                y: { display: true, title: { display: true, text: 'Count' }, beginAtZero: true }
+                            }
+                        }
+                    });
+                }
+            }
+
+            function getColor(i) {
+                const palette = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf'];
+                return palette[i % palette.length];
+            }
+
+            function getStatusBadge(status) {
+                const statusMap = {
+                    'DONE': '<span class="status-badge status-completed">Done</span>',
+                    'WAITING': '<span class="status-badge status-waiting">Waiting</span>',
+                    'IN_PROGRESS': '<span class="status-badge status-serving">In Progress</span>',
+                    'SKIPPED': '<span class="status-badge status-skipped">Skipped</span>',
+                    'NO_SHOW': '<span class="status-badge status-noshow">No Show</span>'
+                };
+                return statusMap[status?.toUpperCase()] || `<span class="status-badge">${escapeHtml(status)}</span>`;
+            }
+
+            // Modal functionality - FIXED
+            const $modal = $('#detailsModal');
+            const $modalClose = $('#modalClose');
+
+            function openModal() {
+                console.log('Opening modal...'); // Debug
+                $modal.addClass('modal-active modal-opening');
+                $('body').css('overflow', 'hidden');
+                setTimeout(() => {
+                    $modal.removeClass('modal-opening');
+                }, 300);
+            }
+
+            function closeModal() {
+                console.log('Closing modal...'); // Debug
+                $modal.addClass('modal-closing');
+                setTimeout(() => {
+                    $modal.removeClass('modal-active modal-closing');
+                    $('#detailsTable tbody').empty();
+                    $('#modalMeta').html('');
+                    $('#modalLoading').hide();
+                    $('#modalEmpty').hide();
+                    $('#modalTableContainer').show();
+                    currentDetailsParams = {};
+                    $('body').css('overflow', 'auto');
+                }, 300);
+            }
+
+            $modalClose.on('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                closeModal();
+            });
+
+            $modal.on('click', function (e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+
+            $(document).on('keydown', function(e) {
+                if (e.key === 'Escape' && $modal.hasClass('modal-active')) {
+                    closeModal();
+                }
+            });
+
+            function updateSummary(rows) {
+                const total = rows.length;
+                const completed = rows.filter(r => r.status?.toUpperCase() === 'DONE').length;
+                const waiting = rows.filter(r => r.status?.toUpperCase() === 'WAITING').length;
+                const inProgress = rows.filter(r => r.status?.toUpperCase() === 'IN_PROGRESS').length;
+                const skipped = rows.filter(r => r.status?.toUpperCase() === 'SKIPPED').length;
+                const noShow = rows.filter(r => r.status?.toUpperCase() === 'NO_SHOW').length;
+
+                $('#summaryTotal').text(total);
+                $('#summaryCompleted').text(completed);
+                $('#summaryWaiting').text(waiting);
+                $('#summaryInProgress').text(inProgress);
+                $('#summarySkipped').text(skipped);
+                $('#summaryNoShow').text(noShow);
+            }
+
+            function openDetailsModal(period, terminalId, userId, terminalName, userFullName, label) {
+                console.log('Opening details modal with params:', { period, terminalId, userId, label }); // Debug
+                
+                currentDetailsParams = { 
+                    period, 
+                    terminalId: terminalId || undefined, 
+                    userId: userId || undefined,
+                    label 
+                };
+
+                const terminalDisplay = terminalName && terminalName !== 'Unassigned' ? terminalName : 'All Terminals';
+                const userDisplay = userFullName && userFullName !== 'Unassigned' ? userFullName : 'All Users';
+                
+                $('#modalMeta').html(`
+                    <span class="meta-badge">${period.toUpperCase()}</span>
+                    <span class="meta-badge">${label}</span>
+                    <span class="meta-badge">${terminalDisplay}</span>
+                    <span class="meta-badge">${userDisplay}</span>
+                `);
+                
+                $('#detailsTable tbody').empty();
+                $('#modalLoading').show();
+                $('#modalEmpty').hide();
+                $('#modalTableContainer').show();
+                $('#summaryTotal, #summaryCompleted, #summaryWaiting, #summaryInProgress, #summarySkipped, #summaryNoShow').text('-');
+                
+                openModal();
+
+                const q = $.param({ period, terminalId: terminalId || undefined, userId: userId || undefined, label });
+                console.log('Fetching details with query:', q); // Debug
+                
+                $.get('/Reports/GetQueueDetailsApi?' + q)
+                    .done(function (rows) {
+                        console.log('Received rows:', rows); // Debug
+                        $('#modalLoading').hide();
+                        
+                        if (!rows || rows.length === 0) {
+                            $('#modalTableContainer').hide();
+                            $('#modalEmpty').show();
+                            updateSummary([]);
+                            return;
+                        }
+
+                        updateSummary(rows);
+
+                        rows.forEach(r => {
+                            const tr = `<tr>
+                                <td><span class="queue-number">${escapeHtml(r.queueNo)}</span></td>
+                                <td>${escapeHtml(r.terminalName)}</td>
+                                <td>${escapeHtml(r.userName)}</td>
+                                <td>${escapeHtml(r.userFullName)}</td>
+                                <td class="text-nowrap">${escapeHtml(r.created)}</td>
+                                <td class="text-nowrap">${escapeHtml(r.start)}</td>
+                                <td class="text-nowrap">${escapeHtml(r.end)}</td>
+                                <td>${getStatusBadge(r.status)}</td>
+                                <td class="text-nowrap">${escapeHtml(r.duration)}</td>
+                            </tr>`;
+                            $('#detailsTable tbody').append(tr);
+                        });
+                    })
+                    .fail(function (xhr, status, error) {
+                        console.error('Failed to fetch details:', error); // Debug
+                        $('#modalLoading').hide();
+                        $('#modalTableContainer').hide();
+                        $('#modalEmpty').show();
+                    });
+            }
+
+            // Event handler for View Details button
+            $('#reportTable').on('click', '.btn-details', function (e) {
+                e.preventDefault();
+                console.log('View Details clicked'); // Debug
+                
+                const $tr = $(this).closest('tr');
+                const terminalId = $tr.data('terminalid') || '';
+                const userId = $tr.data('userid') || '';
+                const terminalName = $tr.data('terminalname') || 'Unassigned';
+                const userFullName = $tr.data('userfullname') || 'Unassigned';
+                const label = $tr.data('label') || '';
+                const period = $periodSelect.val();
+                
+                console.log('Row data:', { terminalId, userId, terminalName, userFullName, label, period }); // Debug
+                
+                openDetailsModal(period, terminalId, userId, terminalName, userFullName, label);
+            });
+
+            $btnLoad.on('click', loadReport);
+
+            $btnExport.on('click', function () {
+                const params = {
+                    period: $periodSelect.val(),
+                    start: $startDate.val(),
+                    end: $endDate.val()
+                };
+                
+                const terminalId = $terminalSelect.val();
+                const userId = $userSelect.val();
+                
+                if (terminalId && terminalId !== '') params.terminalId = terminalId;
+                if (userId && userId !== '') params.userId = userId;
+
+                window.location = '/Reports/ExportAggregatedCsv?' + $.param(params);
+            });
+
+            $btnExportDetails.on('click', function () {
+                if (!currentDetailsParams.label) {
+                    showMessage('No details to export', 'info');
+                    return;
+                }
+                window.location = '/Reports/ExportDetailsCsv?' + $.param(currentDetailsParams);
+            });
+
+            // Initialize
+            loadTerminals();
+            loadUsers();
+            
+            const today = new Date();
+            const prior = new Date();
+            prior.setDate(today.getDate() - 7);
+            $endDate.val(today.toISOString().slice(0, 10));
+            $startDate.val(prior.toISOString().slice(0, 10));
+
+            loadReport();
+        });
+
+        // Back to Admin button
+        $('#btnBackToAdmin').on('click', function () {
+            window.location.href = '/Admin';
+        });
+    </script>
+}

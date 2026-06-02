@@ -1,0 +1,267 @@
+﻿@{
+    ViewData["Title"] = "User Management";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/user-management.css" />
+    <link href="~/css/datatables/jquery.datatables.min.css" rel="stylesheet" />
+</head>
+
+<body style="
+    background: linear-gradient(135deg, var(--pgh-maroon-dark), var(--pgh-gray-900));
+    min-height: 100vh;
+    color: var(--pgh-white);
+    overflow-x: hidden;
+">
+ 
+    <div class="pgh-logo-lower-right pgh-logo-floating pgh-logo-offset-lg">
+        <div class="pgh-logo-badge pgh-logo-badge-md pgh-logo-glow">
+            <img src="~/lib/image/pgh logo.png" alt="PGH Logo" class="pgh-logo-image" />
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto p-6">
+
+        <!-- HEADER -->
+        <div class="header">
+            <div>
+                <h1>User Management</h1>
+                <p>Create, edit, and manage system users</p>
+            </div>
+            <button id="btnBackToAdmin" class="btn btn-primary">
+                ← Back to Admin
+            </button>
+        </div>
+
+        <!-- USERS PANEL -->
+        <div class="panel card-enter">
+            <div class="panel-header">
+                <h2>System Users</h2>
+                <button id="btnManageDepartments" class="btn btn-primary">
+                    🏢 Manage Departments
+                </button>
+                <button id="btnCreateUser" class="btn btn-primary">
+                    + Create User
+                </button>
+                <a href="/UserManagement/DepartmentWorkflow" class="btn btn-primary">
+                    ⚙️ Workflow Config
+                </a>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table id="usersTable" class="display" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Full Name</th>
+                            <th>Terminal</th>
+                            <th>User Level</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- CREATE / EDIT USER MODAL -->
+    <div id="userModal" class="modal">
+        <div class="modal-overlay" id="modalOverlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Create User</h2>
+                <button class="modal-close" id="modalCancel">&times;</button>
+            </div>
+
+            <form id="userForm" class="modal-body">
+                <input type="hidden" id="userId" />
+
+                <div class="form-group">
+                    <label for="username">Username <span class="required">*</span></label>
+                    <input type="text" id="username" required placeholder="Enter username" />
+                    <small class="form-hint">Used for logging into the system</small>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstname">First Name <span class="required">*</span></label>
+                        <input type="text" id="firstname" required placeholder="Enter first name" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="middlename">Middle Name</label>
+                        <input type="text" id="middlename" placeholder="Enter middle name (optional)" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="lastname">Last Name <span class="required">*</span></label>
+                    <input type="text" id="lastname" required placeholder="Enter last name" />
+                </div>
+
+                <div class="form-group">
+                    <label for="terminalId">Assigned Terminal</label>
+                    <select id="terminalId">
+                        <option value="">Not Assigned</option>
+                    </select>
+                    <small class="form-hint">Optional: Assign user to a specific terminal</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="departmentId">Department</label>
+                    <select id="departmentId">
+                        <option value="">Not Assigned</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="userLevel">User Level <span class="required">*</span></label>
+                    <select id="userLevel" required>
+                        <option value="2">Regular User</option>
+                        <option value="1">Admin</option>
+                    </select>
+                    <small class="form-hint">Admin can access User Management and Terminal Management</small>
+                </div>
+
+                <!-- Password field - only shown for CREATE mode -->
+                <div class="form-group" id="passwordGroup">
+                    <label for="password">Password <span class="required" id="passwordRequired">*</span></label>
+                    <input type="password" id="password" placeholder="Enter password" />
+                    <small class="form-hint" id="passwordHint">Minimum 3 characters</small>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" id="modalCancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">Save User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- RESET PASSWORD MODAL -->
+    <div id="resetPasswordModal" class="modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Reset Password</h2>
+                <button class="modal-close" id="resetPasswordModalCancel">&times;</button>
+            </div>
+
+            <form id="resetPasswordForm" class="modal-body">
+                <input type="hidden" id="resetUserId" />
+
+                <p class="reset-info">
+                    Reset password for <strong id="resetUserName"></strong>
+                </p>
+
+                <div class="form-group">
+                    <label for="newPassword">New Password <span class="required">*</span></label>
+                    <input type="password" id="newPassword" required placeholder="Enter new password" />
+                    <small class="form-hint">Minimum 3 characters</small>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" id="resetPasswordCancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Reset Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Confirm Delete</h2>
+                <button class="modal-close" id="deleteModalCancel">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <p class="delete-warning">
+                    ⚠️ Are you sure you want to delete user <strong id="deleteUserName"></strong>?
+                </p>
+                <p class="delete-info">This action cannot be undone.</p>
+
+                <input type="hidden" id="deleteUserId" />
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" id="deleteModalCancelBtn">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete User</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         MANAGE DEPARTMENTS MODAL
+         ===================================================== -->
+    <div id="manageDepartmentsModal" class="modal">
+        <div class="modal-overlay" id="deptModalOverlay"></div>
+        <div class="modal-content modal-dept">
+
+            <!-- Header -->
+            <div class="dept-modal-header">
+                <div class="dept-header-icon">🏢</div>
+                <div class="dept-modal-header-text">
+                    <h2>Manage Departments</h2>
+                    <p>Add, edit, or disable departments</p>
+                </div>
+                <button id="deptModalClose" class="dept-modal-close">&times;</button>
+            </div>
+
+            <!-- Scrollable Body -->
+            <div class="dept-modal-body">
+
+                <!-- ADD / EDIT FORM SECTION -->
+                <div id="deptFormSection" class="dept-form-section">
+                    <p id="deptFormTitle" class="dept-form-title">Add New Department</p>
+
+                    <input type="hidden" id="deptEditId" />
+
+                    <div class="dept-form-row">
+                        <div class="dept-form-field">
+                            <label>Department Name</label>
+                            <input type="text" id="deptNameInput" placeholder="e.g. Radiology" />
+                        </div>
+                        <div class="dept-form-actions">
+                            <button id="deptSubmitBtn" type="button" class="btn-dept-submit">
+                                <span id="deptSubmitIcon">✓</span>
+                                <span id="deptSubmitLabel">Add Department</span>
+                            </button>
+                            <button id="deptCancelEditBtn" type="button" class="btn-dept-cancel">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DEPARTMENTS LIST -->
+                <div>
+                    <p class="dept-list-label">
+                        Departments <span id="deptCount" class="dept-count">(loading...)</span>
+                    </p>
+                    <div id="deptList">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/datatables/jquery.datatables.min.js"></script>
+    <script src="~/js/user-management.js"></script>
+</body>
+</html>

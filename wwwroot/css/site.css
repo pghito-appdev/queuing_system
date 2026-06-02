@@ -1,0 +1,235 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+/* site.css */
+@keyframes pulseRing {
+    0% {
+        box-shadow: 0 0 0 0 rgba(242,176,46,0.8);
+    }
+
+    70% {
+        box-shadow: 0 0 0 18px rgba(242,176,46,0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(242,176,46,0);
+    }
+}
+
+.call-again-waiting {
+    animation: pulseRing 1s ease-out infinite;
+    cursor: not-allowed;
+    opacity: 0.9;
+}
+
+
+:root {
+    --pgh-maroon-primary: #5F0304;
+    --pgh-maroon-dark: #3d0102;
+    --pgh-maroon-light: rgba(95, 3, 4, 0.08);
+    --pgh-gold: #F2B02E;
+    --pgh-gold-light: rgba(242, 176, 46, 0.12);
+    --pgh-white: #ffffff;
+    --pgh-gray-100: #f5f5f5;
+    --pgh-gray-300: #e0e0e0;
+    --pgh-gray-700: #616161;
+    --pgh-gray-900: #212121;
+}
+
+/* Enhanced Now-Serving smooth animation with fade and scale */
+.now-serving-animate {
+    animation: nowServeSmoothEnhanced 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0s 1;
+    box-shadow: 0 0 25px rgba(242, 176, 46, 0.3);
+    transform-origin: center;
+}
+
+@keyframes nowServeSmoothEnhanced {
+    0% {
+        transform: scale(0.95) translateY(10px);
+        box-shadow: 0 0 0 rgba(242, 176, 46, 0);
+        opacity: 0.7;
+    }
+
+    30% {
+        transform: scale(1.08);
+        box-shadow: 0 0 45px rgba(242, 176, 46, 0.6);
+        opacity: 1;
+    }
+
+    60% {
+        transform: scale(1.1);
+        box-shadow: 0 0 60px rgba(242, 176, 46, 0.8);
+        opacity: 1;
+    }
+
+    85% {
+        transform: scale(1.05);
+        box-shadow: 0 0 40px rgba(242, 176, 46, 0.4);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 20px rgba(242, 176, 46, 0.2);
+        opacity: 1;
+    }
+}
+
+/* ========================================
+   GENERATE NUMBER PAGE ANIMATIONS
+   ======================================== */
+
+/* Button hover and active states */
+.generate-btn {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.generate-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(242, 176, 46, 0.3);
+}
+
+.generate-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+/* Loading state */
+.generate-btn:disabled {
+    opacity: 0.8;
+    cursor: not-allowed;
+}
+
+.generate-btn.loading {
+    pointer-events: none;
+}
+
+/* Spinner animation */
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.spinner {
+    animation: spin 1s linear infinite;
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 3px solid rgba(242, 176, 46, 0.3);
+    border-top-color: var(--pgh-gold);
+    border-radius: 50%;
+}
+
+/* Modal animations */
+.modal-enter {
+    animation: modalSlideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes modalSlideUp {
+    0% {
+        opacity: 0;
+        transform: scale(0.85) translateY(30px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.modal-exit {
+    animation: modalSlideDown 0.3s ease-in forwards;
+}
+
+@keyframes modalSlideDown {
+    0% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0.85) translateY(30px);
+    }
+}
+
+/* Queue number entrance animation */
+.queue-number-display {
+    animation: numberPulseEnter 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes numberPulseEnter {
+    0% {
+        transform: scale(0.3) rotateZ(-15deg);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.15) rotateZ(0deg);
+    }
+    100% {
+        transform: scale(1) rotateZ(0deg);
+        opacity: 1;
+    }
+}
+
+/* Backdrop fade animation */
+.modal-backdrop-fade {
+    animation: backdropFadeIn 0.3s ease;
+}
+
+@keyframes backdropFadeIn {
+    from {
+        background-color: rgba(0, 0, 0, 0);
+    }
+    to {
+        background-color: rgba(0, 0, 0, 0.6);
+    }
+}
+
+/* Card entrance animation */
+.card-enter {
+    animation: cardSlideUp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes cardSlideUp {
+    0% {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

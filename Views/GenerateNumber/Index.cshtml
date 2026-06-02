@@ -1,0 +1,381 @@
+﻿@{
+    ViewData["Title"] = "Generate Queue Number";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PGH Queuing System</title>
+    <link href="~/css/generate-number.css" rel="stylesheet" />
+</head>
+
+<body style="
+    background: linear-gradient(135deg, var(--pgh-maroon-dark), var(--pgh-gray-900));
+    min-height: 100vh;
+    color: var(--pgh-white);
+    overflow-x: hidden;
+">
+    <div class="pgh-logo-lower-right pgh-logo-floating">
+        <div class="pgh-logo-badge pgh-logo-badge-md pgh-logo-glow">
+            <img src="~/lib/image/pgh logo.png" alt="PGH Logo" class="pgh-logo-image" />
+        </div>
+    </div>
+    <div class="max-w-5xl mx-auto p-6 text-center min-h-screen flex flex-col items-center justify-center">
+
+        <!-- TITLE WITH ICON -->
+        <div class="card-enter mb-4">
+
+            <h1 class="text-5xl md:text-7xl font-extrabold"
+                style="color: var(--pgh-gold); text-shadow: 3px 3px 6px rgba(0,0,0,0.5);">
+                PGH Queuing System
+            </h1>
+        </div>
+
+        <div class="info-badge card-enter mb-12" style="animation-delay: 0.1s;">
+            <p class="text-lg md:text-2xl font-semibold" style="color: var(--pgh-white); margin: 0;">
+                🎯 Get your queue number in seconds
+            </p>
+        </div>
+
+        <!-- MAIN GENERATE BUTTON -->
+        <div class="card-enter" style="animation-delay: 0.2s;">
+            <button onclick="openSelectionModal()"
+                    class="generate-btn px-16 py-8 rounded-3xl text-3xl md:text-4xl font-bold pulse-ring"
+                    style="
+                        background: linear-gradient(135deg, var(--pgh-gold), #f5c85c);
+                        color: var(--pgh-maroon-primary);
+                        border: none;
+                        cursor: pointer;
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 16px;
+                    ">
+                <span style="font-size: 1.3em;">🎟️</span>
+                <span>Generate Number</span>
+                <span style="font-size: 1.3em;">→</span>
+            </button>
+        </div>
+
+        <!-- BULK PRINT BUTTON -->
+        <div class="mt-6 card-enter" style="animation-delay: 0.25s;">
+            <button onclick="openBulkModal()"
+                    class="px-10 py-4 rounded-2xl text-lg font-bold transition-all duration-300"
+                    style="
+                background: transparent;
+                color: var(--pgh-gold);
+                border: 2px solid var(--pgh-gold);
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                "
+                    onmouseover="this.style.background='rgba(242,176,46,0.1)'; this.style.transform='translateY(-2px)';"
+                    onmouseout="this.style.background='transparent'; this.style.transform='translateY(0)';">
+                <span>🖨️</span>
+                <span>Print Bulk Numbers</span>
+            </button>
+        </div>
+
+        <!-- INFO TEXT -->
+        <div class="mt-12 space-y-3 card-enter" style="animation-delay: 0.3s;">
+            <p class="text-lg opacity-80" style="color: var(--pgh-white);">
+                💡 Your number will be displayed on all monitors
+            </p>
+            <p class="text-base opacity-60" style="color: var(--pgh-white);">
+                Please keep your queue number for reference
+            </p>
+        </div>
+
+    </div>
+
+    <!-- TERMINAL TYPE SELECTION MODAL -->
+    <div id="selectionModal"
+         class="fixed inset-0 hidden items-center justify-center z-50 transition-all duration-300 p-4 sm:p-6"
+         style="background: rgba(0, 0, 0, 0);">
+
+        <div id="selectionModalContent"
+             class="rounded-3xl p-6 sm:p-8 md:p-10 shadow-2xl w-full max-w-3xl my-4 sm:my-6"
+             style="background: var(--pgh-white); color: var(--pgh-gray-900); max-height: calc(100vh - 2rem); overflow-y: auto;">
+
+            <div class="flex justify-between items-center mb-4 sm:mb-6">
+                <h2 class="text-xl sm:text-2xl md:text-3xl font-bold"
+                    style="color: var(--pgh-maroon-primary);">
+                    <span class="mr-2">📋</span>Select Service Type
+                </h2>
+                <button onclick="closeSelectionModal()"
+                        class="text-2xl sm:text-3xl font-bold transition-all duration-200 hover:scale-110 flex-shrink-0 ml-2"
+                        style="color: var(--pgh-gray-700); cursor: pointer; background: none; border: none;">
+                    ✕
+                </button>
+            </div>
+
+            <p class="text-base sm:text-lg mb-6 sm:mb-8 opacity-75" style="color: var(--pgh-gray-700);">
+                Choose the service you need assistance with
+            </p>
+
+            <!-- Terminal Type Cards Grid -->
+            <div id="terminalTypesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 mb-6 sm:mb-8">
+                @foreach (var terminalType in ViewBag.TerminalTypes)
+                {
+                    <div class="terminal-card p-4 sm:p-6 rounded-2xl text-center"
+                         onclick="selectTerminalType(@terminalType.Id, '@terminalType.Name', '@terminalType.Prefix')"
+                         data-terminal-id="@terminalType.Id">
+                        <div class="icon">
+                            @switch (terminalType.Prefix)
+                            {
+                                case "R":
+                                    <span>🎫</span> @* Regular *@
+                                    break;
+                                case "P":
+                                    <span>⭐</span> @* Priority *@
+                                    break;
+                                case "B":
+                                    <span>📄</span> @* Birth Certificate *@
+                                    break;
+                                case "O":
+                                    <span>🌐</span> @* Online Request *@
+                                    break;
+                                default:
+                                    <span>📌</span>
+                                    break;
+                            }
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-bold mb-2" style="color: var(--pgh-maroon-primary);">
+                            @terminalType.Name
+                        </h3>
+                        <p class="text-xs sm:text-sm font-semibold" style="color: var(--pgh-gold);">
+                            Code: @terminalType.Prefix
+                        </p>
+                    </div>
+                }
+            </div>
+
+            <!-- Selected Type Display -->
+            <div id="selectedTypeDisplay" class="hidden mb-4 sm:mb-6 p-3 sm:p-4 rounded-xl"
+                 style="background: linear-gradient(135deg, rgba(95, 3, 4, 0.05), rgba(242, 176, 46, 0.05)); border: 2px solid var(--pgh-gold);">
+                <p class="text-base sm:text-lg font-semibold" style="color: var(--pgh-maroon-primary);">
+                    <span class="mr-2">✓</span>Selected: <span id="selectedTypeName"></span>
+                </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-3 sm:gap-4 flex-col sm:flex-row">
+                <button onclick="closeSelectionModal()"
+                        class="flex-1 py-3 sm:py-4 rounded-xl font-bold text-base sm:text-lg transition-all duration-300"
+                        style="
+                            background: transparent;
+                            color: var(--pgh-gray-700);
+                            border: 2px solid var(--pgh-gray-300);
+                            cursor: pointer;
+                        "
+                        onmouseover="this.style.background='var(--pgh-gray-100)'; this.style.transform='translateY(-2px)';"
+                        onmouseout="this.style.background='transparent'; this.style.transform='translateY(0)';">
+                    Cancel
+                </button>
+                <button id="confirmBtn"
+                        onclick="confirmAndGenerate()"
+                        disabled
+                        class="flex-1 py-3 sm:py-4 rounded-xl font-bold text-base sm:text-lg transition-all duration-300"
+                        style="
+                            background: var(--pgh-gold);
+                            color: var(--pgh-gray-900);
+                            border: none;
+                            cursor: not-allowed;
+                            opacity: 0.5;
+                        ">
+                    <span id="confirmBtnIcon">🎟️</span>
+                    <span id="confirmBtnText">Confirm & Generate</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUCCESS MODAL -->
+    <div id="successModal"
+         class="fixed inset-0 hidden items-center justify-center z-50 transition-all duration-300 p-4 sm:p-6"
+         style="background: rgba(0, 0, 0, 0);">
+
+        <div id="successModalContent"
+             class="rounded-3xl p-6 sm:p-8 md:p-10 lg:p-14 shadow-2xl text-center w-full max-w-lg relative my-4 sm:my-6"
+             style="background: var(--pgh-white); color: var(--pgh-gray-900); box-shadow: 0 25px 60px rgba(0,0,0,0.5); max-height: calc(100vh - 2rem); overflow-y: auto;">
+
+            <!-- Success Icon -->
+            <div class="success-checkmark mb-3 sm:mb-4 md:mb-6" style="animation: pulse 1s ease-in-out;">
+                <div class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl">✅</div>
+            </div>
+
+            <h2 class="text-xl sm:text-2xl md:text-3xl font-bold mb-2 sm:mb-3"
+                style="color: var(--pgh-maroon-primary);">
+                Queue Number Generated!
+            </h2>
+
+            <p class="text-base sm:text-lg mb-4 sm:mb-6 md:mb-8 opacity-75" style="color: var(--pgh-gray-700);">
+                Please save this number
+            </p>
+
+            <!-- Queue Number Display -->
+            <div class="mb-4 sm:mb-6 md:mb-8">
+                <div id="queueNumber"
+                     class="queue-number-display text-3xl sm:text-4xl font-extrabold mb-3 sm:mb-4 md:mb-6 rounded-2xl py-4 sm:py-6 px-4 sm:px-6"
+                     style="
+                        background: linear-gradient(135deg, var(--pgh-gold-light), rgba(242, 176, 46, 0.25));
+                        color: var(--pgh-maroon-primary);
+                        font-variant-numeric: tabular-nums;
+                        letter-spacing: 0.1em;
+                        border: 3px solid var(--pgh-gold);
+                        box-shadow: 0 8px 30px rgba(242, 176, 46, 0.3);
+                        min-height: 80px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                    ">
+                </div>
+                <div class="space-y-1 sm:space-y-1.5 md:space-y-2">
+                    <p class="text-sm sm:text-base md:text-lg font-semibold" style="color: var(--pgh-maroon-primary);">
+                        <span id="successTerminalType"></span>
+                    </p>
+                    <p class="text-xs sm:text-sm md:text-base opacity-75" style="color: var(--pgh-gray-700);">
+                        ⏰ Please wait for your number to be called
+                    </p>
+                    <p class="text-xs sm:text-sm opacity-60" style="color: var(--pgh-gray-700);">
+                        📅 Date: <span id="generatedDate"></span>
+                    </p>
+                    <p class="text-xs sm:text-sm opacity-60" style="color: var(--pgh-gray-700);">
+                        🕐 Time: <span id="generatedTime"></span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-3 sm:gap-4 flex-col sm:flex-row">
+                <button onclick="closeSuccessModal()"
+                        class="flex-1 py-3 sm:py-4 rounded-xl font-bold text-base sm:text-lg transition-all duration-300 hover:shadow-lg"
+                        style="
+                            background: var(--pgh-gold);
+                            color: var(--pgh-gray-900);
+                            border: none;
+                            cursor: pointer;
+                        "
+                        onmouseover="this.style.background='#f5c85c'; this.style.transform='translateY(-2px)';"
+                        onmouseout="this.style.background='var(--pgh-gold)'; this.style.transform='translateY(0)';">
+                    ✓ Done
+                </button>
+                <button onclick="openSelectionModal(); closeSuccessModal();"
+                        class="flex-1 py-3 sm:py-4 rounded-xl font-bold text-base sm:text-lg transition-all duration-300 hover:shadow-lg"
+                        style="
+                            background: transparent;
+                            color: var(--pgh-maroon-primary);
+                            border: 2px solid var(--pgh-maroon-primary);
+                            cursor: pointer;
+                        "
+                        onmouseover="this.style.background='rgba(95, 3, 4, 0.1)'; this.style.transform='translateY(-2px)';"
+                        onmouseout="this.style.background='transparent'; this.style.transform='translateY(0)';">
+                    🔄 Generate Another Number
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BULK PRINT MODAL -->
+    <div id="bulkModal"
+         class="fixed inset-0 hidden items-center justify-center z-50 p-4"
+         style="background: rgba(0,0,0,0);">
+        <div id="bulkModalContent"
+             class="rounded-3xl p-8 shadow-2xl w-full max-w-lg"
+             style="background: var(--pgh-white); color: var(--pgh-gray-900);">
+
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold" style="color: var(--pgh-maroon-primary);">
+                    🖨️ Print Bulk Queue Numbers
+                </h2>
+                <button onclick="closeBulkModal()"
+                        class="text-2xl font-bold"
+                        style="color: var(--pgh-gray-700); background:none; border:none; cursor:pointer;">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Service Type -->
+            <div class="mb-5">
+                <label class="block text-sm font-semibold mb-2" style="color: var(--pgh-maroon-primary);">
+                    Service Type
+                </label>
+                <select id="bulkTerminalTypeId"
+                        class="w-full rounded-xl px-4 py-3 text-base font-semibold border-2 outline-none"
+                        style="border-color: rgba(95,3,4,0.2); color: var(--pgh-maroon-primary);">
+                    @foreach (var terminalType in ViewBag.TerminalTypes)
+                    {
+                        <option value="@terminalType.Id">@terminalType.Name (@terminalType.Prefix)</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Count Selection -->
+            <div class="mb-5">
+                <label class="block text-sm font-semibold mb-2" style="color: var(--pgh-maroon-primary);">
+                    Number of Tickets
+                </label>
+                <!-- Quick select buttons -->
+                <div class="flex flex-wrap gap-2 mb-3">
+                    @foreach (var n in new[] { 10, 20, 30, 50, 100 })
+                    {
+                        <button onclick="setBulkCount(@n)"
+                                class="bulk-preset px-4 py-2 rounded-lg font-bold text-sm transition-all duration-200"
+                                data-count="@n"
+                                style="
+                            background: rgba(95,3,4,0.08);
+                            color: var(--pgh-maroon-primary);
+                            border: 2px solid rgba(95,3,4,0.2);
+                            cursor: pointer;">
+                            @n
+                        </button>
+                    }
+                </div>
+                <!-- Custom input -->
+                <div class="flex items-center gap-3">
+                    <input type="number"
+                           id="bulkCount"
+                           min="1" max="200"
+                           value="10"
+                           class="flex-1 rounded-xl px-4 py-3 text-base font-semibold border-2 outline-none text-center"
+                           style="border-color: rgba(95,3,4,0.2); color: var(--pgh-maroon-primary);"
+                           oninput="syncBulkPresets(this.value)" />
+                    <span class="text-sm font-semibold" style="color:var(--pgh-gray-700);">tickets (max 200)</span>
+                </div>
+            </div>
+
+            <!-- Preview -->
+            <div class="mb-6 p-4 rounded-xl" style="background: rgba(95,3,4,0.05); border: 1px solid rgba(95,3,4,0.1);">
+                <p class="text-sm font-semibold text-center" style="color: var(--pgh-maroon-primary);">
+                    📋 Will generate <span id="bulkPreviewCount" class="font-black">10</span> consecutive queue numbers
+                </p>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex gap-3">
+                <button onclick="closeBulkModal()"
+                        class="flex-1 py-3 rounded-xl font-bold text-base"
+                        style="background:transparent; color:var(--pgh-gray-700); border:2px solid var(--pgh-gray-300); cursor:pointer;">
+                    Cancel
+                </button>
+                <button onclick="generateAndPrintBulk()"
+                        id="bulkGenerateBtn"
+                        class="flex-1 py-3 rounded-xl font-bold text-base transition-all duration-200"
+                        style="background: var(--pgh-gold); color: var(--pgh-gray-900); border:none; cursor:pointer;">
+                    <span id="bulkBtnIcon">🖨️</span>
+                    <span id="bulkBtnText"> Generate & Print</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+            const currentDepartment = '@ViewBag.Department';
+    </script>
+    <script src="~/js/generate-number.js"></script>
+
+</body>
+</html>

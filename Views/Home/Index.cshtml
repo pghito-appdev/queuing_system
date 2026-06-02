@@ -1,0 +1,511 @@
+﻿@using Queuing.DataAccessLayer.ViewModels
+@model MonitorViewModel;
+@{
+    ViewData["Title"] = "Queue Monitor";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Queue Monitor Display</title>
+    <link href="~/css/home.css" rel="stylesheet" />
+</head>
+
+<body>
+    <div class="container">
+        @{
+            var terminalCount = Model.Terminals.Count();
+        }
+
+        @if (terminalCount <= 6)
+        {
+            <div class="pgh-logo-lower-right pgh-logo-offset-lg pgh-logo-floating">
+                <div class="pgh-logo-badge pgh-logo-badge-md pgh-logo-glow">
+                    <img src="~/lib/image/pgh logo.png" alt="PGH Logo" class="pgh-logo-image" />
+                </div>
+            </div>
+
+            <div class="main-grid">
+                <div class="terminal-wrapper">
+                    <div class="terminals-grid-large fade-in">
+                        @foreach (var t in Model.Terminals)
+                        {
+                            <div class="terminal-card-large">
+                                <div class="terminal-name">@t.Name</div>
+                                <div id="nowServing-@t.Id" class="queue-number-large">
+                                    @if (t.QueueTerminals.Any())
+                                    {
+                                        @t.QueueTerminals.Select(x => x.QueueNo).FirstOrDefault()
+                                    }
+                                    else
+                                    {
+                                        <span>---</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="queue-panels-wrapper @(Model.DepartmentId == 2 ? "" : "single-panel")">
+
+                    <div class="queue-panel fade-in">
+                        <div class="queue-panel-header">
+                            Next In Queue
+                            <span id="interviewCountBadge" class="queue-count-badge">
+                                @Model.WaitingList.Count()
+                            </span>
+                        </div>
+                        <ul id="interviewQueueList" class="queue-list">
+                            @if (Model.WaitingList.Any())
+                            {
+                                foreach (var q in Model.WaitingList)
+                                {
+                                    <li class="queue-item">
+                                        <span class="queue-number">@q.QueueNo</span>
+                                    </li>
+                                }
+                            }
+                            else
+                            {
+                                <li class="empty-queue">No customers in queue</li>
+                            }
+                        </ul>
+                    </div>
+
+                    @if (Model.DepartmentId == 2)
+                    {
+                        <div class="queue-panel queue-panel-releasing fade-in">
+                            <div class="queue-panel-header">
+                                📦 For Releasing
+                                <span id="releasingCountBadge" class="queue-count-badge queue-count-badge-releasing">
+                                    @(Model.ReleasingList?.Count() ?? 0)
+                                </span>
+                                @if ((Model.SkippedList?.Count() ?? 0) > 0)
+                                {
+                                    <span id="skippedCountBadge" class="queue-count-badge queue-count-badge-skipped">
+                                        ⏭ @Model.SkippedList.Count()
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span id="skippedCountBadge" class="queue-count-badge queue-count-badge-skipped" style="display:none;">
+                                        ⏭ 0
+                                    </span>
+                                }
+                            </div>
+                            <ul id="releasingQueueList" class="queue-list">
+                                @if (Model.ReleasingList != null && Model.ReleasingList.Any())
+                                {
+                                    foreach (var q in Model.ReleasingList)
+                                    {
+                                        <li class="queue-item queue-item-releasing">
+                                            <span class="queue-number">@q.QueueNo</span>
+                                        </li>
+                                    }
+                                }
+                                else
+                                {
+                                    <li class="empty-queue">No customers waiting</li>
+                                }
+
+                                @if (Model.SkippedList != null && Model.SkippedList.Any())
+                                {
+                                    <li class="queue-separator-item">
+                                        <div class="queue-separator-line">
+                                            <div class="separator-bar"></div>
+                                            <span>-----------------⏭ Skipped-------------------</span>
+                                            <div class="separator-bar"></div>
+                                        </div>
+                                    </li>
+                                    foreach (var q in Model.SkippedList)
+                                    {
+                                        <li class="queue-item queue-item-skipped">
+                                            <span class="queue-number queue-number-skipped">@q.QueueNo</span>
+                                        </li>
+                                    }
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="main-grid-two-columns">
+                <div class="terminals-list-container fade-in">
+                    <div class="terminals-list-header">Terminals</div>
+                    <div class="terminals-list">
+                        @foreach (var t in Model.Terminals.OrderBy(x => x.Id))
+                        {
+                            <div class="terminal-list-item">
+                                <div class="terminal-list-name">@t.Name</div>
+                                <div id="nowServing-@t.Id" class="terminal-list-queue">
+                                    @if (t.QueueTerminals.Any())
+                                    {
+                                        @t.QueueTerminals.Select(x => x.QueueNo).FirstOrDefault()
+                                    }
+                                    else
+                                    {
+                                        <span>---</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @if (Model.DepartmentId == 2)
+                {
+                    <div class="queue-panels-wrapper">
+                        <div class="queue-panel fade-in">
+                            <div class="queue-panel-header">
+                                🎤 Interview
+                                <span id="interviewCountBadge" class="queue-count-badge">
+                                    @Model.WaitingList.Count()
+                                </span>
+                            </div>
+                            <ul id="interviewQueueList" class="queue-list">
+                                @if (Model.WaitingList.Any())
+                                {
+                                    foreach (var q in Model.WaitingList)
+                                    {
+                                        <li class="queue-item"><span class="queue-number">@q.QueueNo</span></li>
+                                    }
+                                }
+                                else
+                                {
+                                    <li class="empty-queue">No customers in queue</li>
+                                }
+                            </ul>
+                        </div>
+
+                        <div class="queue-panel queue-panel-releasing fade-in">
+                            <div class="queue-panel-header">
+                                📦 For Releasing
+                                <span id="releasingCountBadge" class="queue-count-badge queue-count-badge-releasing">
+                                    @((Model.ReleasingList?.Count() ?? 0) + (Model.SkippedList?.Count() ?? 0))
+                                </span>
+                            </div>
+                            <ul id="releasingQueueList" class="queue-list">
+                                @if (Model.ReleasingList != null && Model.ReleasingList.Any())
+                                {
+                                    foreach (var q in Model.ReleasingList)
+                                    {
+                                        <li class="queue-item queue-item-releasing">
+                                            <span class="queue-number">@q.QueueNo</span>
+                                        </li>
+                                    }
+                                }
+                                else
+                                {
+                                    <li class="empty-queue">No customers waiting</li>
+                                }
+                                @if (Model.SkippedList != null && Model.SkippedList.Any())
+                                {
+                                    <li class="queue-separator-item">
+                                        <div class="queue-separator-line">
+                                            <div class="separator-bar"></div>
+                                            <span>-----------------⏭ Skipped-------------------</span>
+                                            <div class="separator-bar"></div>
+                                        </div>
+                                    </li>
+                                    foreach (var q in Model.SkippedList)
+                                    {
+                                        <li class="queue-item queue-item-skipped">
+                                            <span class="queue-number queue-number-skipped">@q.QueueNo</span>
+                                        </li>
+                                    }
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="queue-panel fade-in">
+                        <div class="queue-panel-header">
+                            Next In Queue
+                            <span id="queueCountBadge" class="queue-count-badge">
+                                @Model.WaitingList.Count()
+                            </span>
+                        </div>
+                        <ul id="queueList" class="queue-list">
+                            @if (Model.WaitingList.Any())
+                            {
+                                foreach (var q in Model.WaitingList)
+                                {
+                                    <li class="queue-item"><span class="queue-number">@q.QueueNo</span></li>
+                                }
+                            }
+                            else
+                            {
+                                <li class="empty-queue">No customers in queue</li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/signalr/signalr.min.js"></script>
+    <script src="~/js/mysignalr.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            // --- STATE ---
+            let interviewQueue = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                Model.WaitingList.Select(x => x.QueueNo)
+            ));
+            let releasingQueue = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                (Model.ReleasingList ?? new List<Queuing.Models.Queue>()).Select(x => x.QueueNo)
+            ));
+            let skippedQueue = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                (Model.SkippedList ?? new List<Queuing.Models.Queue>()).Select(x => x.QueueNo)
+            ));
+
+            const currentDepartment = @(Model.DepartmentId.HasValue ? Model.DepartmentId.Value.ToString() : "null");
+            const terminalIds = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                Model.Terminals.Select(t => t.Id)
+            ));
+            const departmentPrefixes = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                Model.Terminals.Select(t => t.TerminalType != null ? t.TerminalType.Prefix : "").Distinct()
+            ));
+
+            const isDept2 = @(Model.DepartmentId == 2 ? "true" : "false");
+
+            // --- SPEECH ---
+            let speakQueueMessages = [];
+            let queuedQueueNos = new Set();
+            let isSpeaking = false;
+
+            // --- HELPERS ---
+            function terminalBelongsHere(terminalId) {
+                if (!currentDepartment) return true;
+                return terminalIds.includes(terminalId);
+            }
+
+            function shouldShowInDepartment(queueNumber) {
+                if (!currentDepartment) return true;
+                return departmentPrefixes.some(prefix => prefix && queueNumber.startsWith(prefix));
+            }
+
+            function removeFromAll(queueNumber) {
+                let idx = interviewQueue.findIndex(q => q === queueNumber);
+                if (idx > -1) interviewQueue.splice(idx, 1);
+
+                idx = releasingQueue.findIndex(q => q === queueNumber);
+                if (idx > -1) releasingQueue.splice(idx, 1);
+
+                idx = skippedQueue.findIndex(q => q === queueNumber);
+                if (idx > -1) skippedQueue.splice(idx, 1);
+            }
+
+            // --- RENDER ---
+            function renderQueue() {
+                if (isDept2) {
+                    renderPanel('interviewQueueList', 'interviewCountBadge', interviewQueue, [], false);
+                    renderPanel('releasingQueueList', 'releasingCountBadge', releasingQueue, skippedQueue, true);
+                } else {
+                    // terminalCount <= 6 uses 'interviewQueueList', > 6 uses 'queueList'
+                    // Try both — renderPanel already guards against null
+                    renderPanel('interviewQueueList', 'interviewCountBadge', interviewQueue, [], false);
+                    renderPanel('queueList', 'queueCountBadge', interviewQueue, [], false);
+                }
+            }
+
+            function renderPanel(listId, badgeId, items, skipped, isReleasing) {
+                const list = document.getElementById(listId);
+                const badge = document.getElementById(badgeId);
+                if (!list || !badge) return;
+
+                list.innerHTML = '';
+                badge.textContent = items.length;
+
+                if (isReleasing) {
+                    const skippedBadge = document.getElementById('skippedCountBadge');
+                    if (skippedBadge) {
+                        skippedBadge.textContent = `⏭ ${skipped.length}`;
+                        skippedBadge.style.display = skipped.length > 0 ? '' : 'none';
+                    }
+                }
+
+                if (items.length === 0 && skipped.length === 0) {
+                    list.innerHTML = `<li class="empty-queue">${isReleasing ? 'No customers waiting' : 'No customers in queue'}</li>`;
+                    return;
+                }
+
+                items.forEach((item, index) => {
+                    const li = document.createElement('li');
+                    li.className = `queue-item ${isReleasing ? 'queue-item-releasing' : ''} fade-in`;
+                    li.style.animationDelay = `${index * 0.05}s`;
+                    li.innerHTML = `<span class="queue-number">${item}</span>`;
+                    list.appendChild(li);
+                });
+
+                if (skipped.length > 0) {
+                    const sep = document.createElement('li');
+                    sep.className = 'queue-separator-item';
+                    sep.innerHTML = `
+                        <div class="queue-separator-line">
+                            <div class="separator-bar"></div>
+                                <span>-------------------------------⏭ Skipped-----------------------------</span>
+                            <div class="separator-bar"></div>
+                        </div>`;
+                    list.appendChild(sep);
+
+                    skipped.forEach((item, index) => {
+                        const li = document.createElement('li');
+                        li.className = 'queue-item queue-item-skipped fade-in';
+                        li.style.animationDelay = `${index * 0.05}s`;
+                        li.innerHTML = `<span class="queue-number queue-number-skipped">${item}</span>`;
+                        list.appendChild(li);
+                    });
+                }
+            }
+
+            // --- NOW SERVING ---
+            function setNowServing(elementId, text) {
+                const el = document.getElementById(elementId);
+                if (!el) return;
+                el.style.transition = 'opacity 0.2s ease-out';
+                el.style.opacity = '0.5';
+                setTimeout(() => {
+                    el.textContent = text;
+                    el.style.opacity = '1';
+                    el.style.transition = 'opacity 0.3s ease-in';
+                    el.classList.remove('now-serving-animate');
+                    void el.offsetWidth;
+                    el.classList.add('now-serving-animate');
+                    fitQueueNumbersToBox();
+                    el.addEventListener('animationend', function handler() {
+                        el.classList.remove('now-serving-animate');
+                        el.removeEventListener('animationend', handler);
+                    }, { once: true });
+                }, 200);
+            }
+
+            function fitQueueNumbersToBox() {
+                $('.queue-number-large').each(function () {
+                    const len = $(this).text().trim().length;
+                    if (len <= 5) $(this).css('font-size', 'clamp(2rem, 4vw, 3.5rem)');
+                    else if (len <= 8) $(this).css('font-size', 'clamp(1.5rem, 3.5vw, 3rem)');
+                    else if (len <= 12) $(this).css('font-size', 'clamp(1.25rem, 3vw, 2.5rem)');
+                    else $(this).css('font-size', 'clamp(1rem, 2.5vw, 2rem)');
+                });
+            }
+            fitQueueNumbersToBox();
+
+            // --- SPEECH ---
+            function enqueueSpeak(queueNo, terminalName) {
+                if (!queueNo || queueNo === "---") return;
+                if (queuedQueueNos.has(queueNo)) return;
+                queuedQueueNos.add(queueNo);
+                speakQueueMessages.push(`Now calling queue number ${queueNo} in ${terminalName}`);
+                if (!isSpeaking) processSpeakQueue();
+            }
+
+            function processSpeakQueue() {
+                if (speakQueueMessages.length === 0) { isSpeaking = false; return; }
+                isSpeaking = true;
+                const message = speakQueueMessages.shift();
+                speakMessage(message, 2, () => {
+                    const match = message.match(/queue number\s+(\S+)/);
+                    if (match) queuedQueueNos.delete(match[1]);
+                    setTimeout(processSpeakQueue, 300);
+                });
+            }
+
+            function speakMessage(message, repeatCount, onComplete) {
+                let count = repeatCount;
+                function speakOnce() {
+                    if (count === 0) { onComplete(); return; }
+                    const u = new SpeechSynthesisUtterance(message);
+                    u.lang = 'en-US'; u.rate = 0.9; u.pitch = 1; u.volume = 1;
+                    u.onend = () => { count--; setTimeout(speakOnce, 600); };
+                    window.speechSynthesis.speak(u);
+                }
+                speakOnce();
+            }
+
+            renderQueue();
+
+            // ======================================================
+            // SIGNALR EVENT HANDLERS
+            // ======================================================
+
+            // New customer registers → always step 1 → interview panel
+            connection.on("SendInQueue", (user, queuingNumber, deptId) => {
+                if (currentDepartment && String(deptId) !== String(currentDepartment)) return;
+                interviewQueue.push(queuingNumber);
+                renderQueue();
+            });
+
+            // Terminal calls next → remove from whichever panel, update now serving
+            connection.on("CallNextInQueue", (terminalId, terminalName, queueNumber) => {
+                if (!terminalBelongsHere(terminalId)) return;
+
+                const terminalElement = document.getElementById('nowServing-' + terminalId);
+                if (terminalElement) {
+                    removeFromAll(queueNumber);
+                    setNowServing('nowServing-' + terminalId, queueNumber);
+                    enqueueSpeak(queueNumber, terminalName);
+                    renderQueue();
+                } else {
+                    if (shouldShowInDepartment(queueNumber)) {
+                        removeFromAll(queueNumber);
+                        renderQueue();
+                    }
+                }
+            });
+
+            connection.on("CallAgainQueue", (terminalId, terminalName, queueNumber) => {
+                if (!terminalBelongsHere(terminalId)) return;
+                enqueueSpeak(queueNumber, terminalName);
+                setNowServing('nowServing-' + terminalId, queueNumber);
+            });
+
+            connection.on("EndQueue", (terminalId, userId) => {
+                if (!terminalBelongsHere(terminalId)) return;
+                setNowServing('nowServing-' + terminalId, '---');
+            });
+
+            // Skip → move from interview to skipped section (shown at bottom of releasing panel)
+            connection.on("SkipQueue", (terminalId, queueNumber) => {
+                if (!terminalBelongsHere(terminalId)) return;
+                setNowServing('nowServing-' + terminalId, '---');
+
+                if (isDept2 && queueNumber) {
+                    const idx = interviewQueue.findIndex(q => q === queueNumber);
+                    if (idx > -1) interviewQueue.splice(idx, 1);
+                    if (!skippedQueue.includes(queueNumber)) skippedQueue.push(queueNumber);
+                }
+                renderQueue();
+            });
+
+            // Queue forwarded to next step:
+            // isNextStepBackOffice = true  → disappears from view (processing)
+            // isNextStepBackOffice = false → moves to releasing panel
+            connection.on("QueueForwarded", (queueNumber, deptId, isNextStepBackOffice) => {
+                if (currentDepartment && String(deptId) !== String(currentDepartment)) return;
+                if (!isDept2) return; // other depts don't use this event
+
+                const idx = interviewQueue.findIndex(q => q === queueNumber);
+                if (idx > -1) interviewQueue.splice(idx, 1);
+
+                if (!isNextStepBackOffice) {
+                    if (!releasingQueue.includes(queueNumber)) releasingQueue.push(queueNumber);
+                }
+                renderQueue();
+            });
+
+        });
+    </script>
+</body>
+</html>

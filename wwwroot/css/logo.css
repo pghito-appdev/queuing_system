@@ -1,0 +1,688 @@
+/* ==========================================================================
+   PGH Logo Styles - Reusable Component
+   ========================================================================== */
+
+/* Logo Container */
+.pgh-logo-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+}
+
+/* Logo Badge - 1 inch circular white background */
+.pgh-logo-badge {
+    width: 96px;  /* 1 inch at 96 DPI */
+    height: 96px; /* 1 inch at 96 DPI */
+    background: var(--pgh-white);
+    border-radius: 50%;
+    padding: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    border: 3px solid var(--pgh-gold);
+    transition: all 0.3s ease;
+}
+
+.pgh-logo-badge:hover {
+    transform: scale(1.05);
+    box-shadow: 0 12px 50px rgba(242, 176, 46, 0.6);
+    border-color: var(--pgh-gold-light);
+}
+
+/* Logo Image */
+.pgh-logo-image {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+}
+
+/* Floating Animation */
+.pgh-logo-floating {
+    animation: pghLogoFloat 3s ease-in-out infinite;
+}
+
+@keyframes pghLogoFloat {
+    0%, 100% { 
+        transform: translateY(0px); 
+    }
+    50% { 
+        transform: translateY(-10px); 
+    }
+}
+
+/* Glow Animation */
+.pgh-logo-glow {
+    animation: pghLogoGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes pghLogoGlow {
+    0% {
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    }
+    100% {
+        box-shadow: 0 10px 40px rgba(242, 176, 46, 0.7);
+    }
+}
+
+/* Size Variants */
+.pgh-logo-badge-sm {
+    width: 64px;
+    height: 64px;
+    padding: 0.35rem;
+    border-width: 2px;
+}
+
+.pgh-logo-badge-md {
+    width: 96px;
+    height: 96px;
+    padding: 0.5rem;
+    border-width: 3px;
+}
+
+.pgh-logo-badge-lg {
+    width: 128px;
+    height: 128px;
+    padding: 0.65rem;
+    border-width: 4px;
+}
+
+.pgh-logo-badge-xl {
+    width: 160px;
+    height: 160px;
+    padding: 0.8rem;
+    border-width: 5px;
+}
+
+/* Header Logo Variant (horizontal layout) */
+.pgh-logo-header {
+    background: linear-gradient(135deg, var(--pgh-maroon-primary), var(--pgh-maroon-dark));
+    padding: 1rem 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.pgh-logo-header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.pgh-logo-header-badge {
+    width: 60px;
+    height: 60px;
+    background: var(--pgh-white);
+    border-radius: 50%;
+    padding: 0.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    border: 2px solid var(--pgh-gold);
+    flex-shrink: 0;
+}
+
+.pgh-logo-header-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.pgh-logo-header-title {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--pgh-gold);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    letter-spacing: 0.05em;
+    line-height: 1;
+}
+
+.pgh-logo-header-subtitle {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--pgh-white);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    opacity: 0.95;
+}
+
+.pgh-logo-header-tagline {
+    font-size: 0.85rem;
+    color: var(--pgh-gold-light);
+    font-weight: 500;
+    opacity: 0.9;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .pgh-logo-badge {
+        width: 80px;
+        height: 80px;
+        padding: 0.4rem;
+        border-width: 2px;
+    }
+
+    .pgh-logo-badge-sm {
+        width: 56px;
+        height: 56px;
+    }
+
+    .pgh-logo-badge-lg {
+        width: 96px;
+        height: 96px;
+    }
+
+    .pgh-logo-badge-xl {
+        width: 112px;
+        height: 112px;
+    }
+
+    .pgh-logo-header-content {
+        gap: 1rem;
+    }
+
+    .pgh-logo-header-badge {
+        width: 50px;
+        height: 50px;
+    }
+
+    .pgh-logo-header-title {
+        font-size: 1.25rem;
+    }
+
+    .pgh-logo-header-subtitle {
+        font-size: 0.8rem;
+    }
+
+    .pgh-logo-header-tagline {
+        font-size: 0.75rem;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+    .pgh-logo-badge {
+        width: 88px;
+        height: 88px;
+    }
+
+    .pgh-logo-header-content {
+        flex-direction: row;
+    }
+}
+
+@media (min-width: 1025px) {
+    .pgh-logo-badge {
+        width: 96px;
+        height: 96px;
+    }
+
+    .pgh-logo-header-content {
+        flex-direction: row;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .pgh-logo-header {
+        display: none;
+    }
+
+    .pgh-logo-badge {
+        box-shadow: none;
+        border-width: 1px;
+    }
+}
+
+/* Utility Classes */
+.pgh-logo-center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.pgh-logo-left {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+.pgh-logo-right {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+/* No Border Variant */
+.pgh-logo-badge-no-border {
+    border: none;
+}
+
+/* Transparent Background Variant */
+.pgh-logo-badge-transparent {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+}
+
+/* Shadow Variants */
+.pgh-logo-shadow-sm {
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.pgh-logo-shadow-md {
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+
+.pgh-logo-shadow-lg {
+    box-shadow: 0 15px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* ==========================================================================
+   Logo Positioning Utilities
+   ========================================================================== */
+
+/* Fixed Position Base */
+.pgh-logo-fixed {
+    position: fixed;
+    z-index: 999;
+}
+
+/* Corner Positions */
+.pgh-logo-upper-left {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 999;
+}
+
+.pgh-logo-upper-right {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 999;
+}
+
+.pgh-logo-lower-left {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 999;
+}
+
+.pgh-logo-lower-right {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 999;
+}
+
+/* Middle Positions */
+.pgh-logo-upper-middle {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999;
+}
+
+.pgh-logo-lower-middle {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999;
+}
+
+.pgh-logo-middle-left {
+    position: fixed;
+    top: 50%;
+    left: 20px;
+    transform: translateY(-50%);
+    z-index: 999;
+}
+
+.pgh-logo-middle-right {
+    position: fixed;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    z-index: 999;
+}
+
+.pgh-logo-center {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 999;
+}
+
+/* Offset Variations - Small */
+.pgh-logo-offset-sm {
+    --offset-distance: 10px;
+}
+
+.pgh-logo-offset-sm.pgh-logo-upper-left,
+.pgh-logo-offset-sm.pgh-logo-upper-right,
+.pgh-logo-offset-sm.pgh-logo-upper-middle {
+    top: var(--offset-distance);
+}
+
+.pgh-logo-offset-sm.pgh-logo-lower-left,
+.pgh-logo-offset-sm.pgh-logo-lower-right,
+.pgh-logo-offset-sm.pgh-logo-lower-middle {
+    bottom: var(--offset-distance);
+}
+
+.pgh-logo-offset-sm.pgh-logo-upper-left,
+.pgh-logo-offset-sm.pgh-logo-middle-left,
+.pgh-logo-offset-sm.pgh-logo-lower-left {
+    left: var(--offset-distance);
+}
+
+.pgh-logo-offset-sm.pgh-logo-upper-right,
+.pgh-logo-offset-sm.pgh-logo-middle-right,
+.pgh-logo-offset-sm.pgh-logo-lower-right {
+    right: var(--offset-distance);
+}
+
+/* Offset Variations - Medium (default is 20px) */
+.pgh-logo-offset-md {
+    --offset-distance: 20px;
+}
+
+.pgh-logo-offset-md.pgh-logo-upper-left,
+.pgh-logo-offset-md.pgh-logo-upper-right,
+.pgh-logo-offset-md.pgh-logo-upper-middle {
+    top: var(--offset-distance);
+}
+
+.pgh-logo-offset-md.pgh-logo-lower-left,
+.pgh-logo-offset-md.pgh-logo-lower-right,
+.pgh-logo-offset-md.pgh-logo-lower-middle {
+    bottom: var(--offset-distance);
+}
+
+.pgh-logo-offset-md.pgh-logo-upper-left,
+.pgh-logo-offset-md.pgh-logo-middle-left,
+.pgh-logo-offset-md.pgh-logo-lower-left {
+    left: var(--offset-distance);
+}
+
+.pgh-logo-offset-md.pgh-logo-upper-right,
+.pgh-logo-offset-md.pgh-logo-middle-right,
+.pgh-logo-offset-md.pgh-logo-lower-right {
+    right: var(--offset-distance);
+}
+
+/* Offset Variations - Large */
+.pgh-logo-offset-lg {
+    --offset-distance: 40px;
+}
+
+.pgh-logo-offset-lg.pgh-logo-upper-left,
+.pgh-logo-offset-lg.pgh-logo-upper-right,
+.pgh-logo-offset-lg.pgh-logo-upper-middle {
+    top: var(--offset-distance);
+}
+
+.pgh-logo-offset-lg.pgh-logo-lower-left,
+.pgh-logo-offset-lg.pgh-logo-lower-right,
+.pgh-logo-offset-lg.pgh-logo-lower-middle {
+    bottom: var(--offset-distance);
+}
+
+.pgh-logo-offset-lg.pgh-logo-upper-left,
+.pgh-logo-offset-lg.pgh-logo-middle-left,
+.pgh-logo-offset-lg.pgh-logo-lower-left {
+    left: var(--offset-distance);
+}
+
+.pgh-logo-offset-lg.pgh-logo-upper-right,
+.pgh-logo-offset-lg.pgh-logo-middle-right,
+.pgh-logo-offset-lg.pgh-logo-lower-right {
+    right: var(--offset-distance);
+}
+
+/* Responsive Positioning */
+@media (max-width: 768px) {
+    .pgh-logo-upper-left,
+    .pgh-logo-upper-right,
+    .pgh-logo-lower-left,
+    .pgh-logo-lower-right,
+    .pgh-logo-middle-left,
+    .pgh-logo-middle-right {
+        top: 10px;
+        right: 10px;
+        bottom: 10px;
+        left: 10px;
+    }
+
+    .pgh-logo-upper-left {
+        top: 10px;
+        left: 10px;
+        right: auto;
+        bottom: auto;
+    }
+
+    .pgh-logo-upper-right {
+        top: 10px;
+        right: 10px;
+        left: auto;
+        bottom: auto;
+    }
+
+    .pgh-logo-lower-left {
+        bottom: 10px;
+        left: 10px;
+        right: auto;
+        top: auto;
+    }
+
+    .pgh-logo-lower-right {
+        bottom: 10px;
+        right: 10px;
+        left: auto;
+        top: auto;
+    }
+
+    .pgh-logo-upper-middle {
+        top: 10px;
+    }
+
+    .pgh-logo-lower-middle {
+        bottom: 10px;
+    }
+
+    .pgh-logo-middle-left {
+        left: 10px;
+    }
+
+    .pgh-logo-middle-right {
+        right: 10px;
+    }
+
+    /* Mobile - reduce logo size when positioned in corners */
+    .pgh-logo-upper-left .pgh-logo-badge,
+    .pgh-logo-upper-right .pgh-logo-badge,
+    .pgh-logo-lower-left .pgh-logo-badge,
+    .pgh-logo-lower-right .pgh-logo-badge {
+        width: 64px;
+        height: 64px;
+        padding: 0.35rem;
+    }
+}
+
+/* Sticky Positioning (scrolls with page but stays in view) */
+.pgh-logo-sticky-upper-left {
+    position: sticky;
+    top: 20px;
+    left: 20px;
+    z-index: 999;
+    float: left;
+}
+
+.pgh-logo-sticky-upper-right {
+    position: sticky;
+    top: 20px;
+    right: 20px;
+    z-index: 999;
+    float: right;
+}
+
+/* Absolute Positioning (relative to parent container) */
+.pgh-logo-absolute-upper-left {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 999;
+}
+
+.pgh-logo-absolute-upper-right {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 999;
+}
+
+.pgh-logo-absolute-lower-left {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    z-index: 999;
+}
+
+.pgh-logo-absolute-lower-right {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    z-index: 999;
+}
+
+/* Print - Position logos in upper left for documents */
+@media print {
+    .pgh-logo-upper-left,
+    .pgh-logo-upper-right,
+    .pgh-logo-lower-left,
+    .pgh-logo-lower-right,
+    .pgh-logo-upper-middle,
+    .pgh-logo-lower-middle,
+    .pgh-logo-middle-left,
+    .pgh-logo-middle-right,
+    .pgh-logo-center {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transform: none;
+    }
+
+    .pgh-logo-fixed {
+        position: absolute;
+    }
+}
+
+/* Overlay Background (for logos over busy content) */
+.pgh-logo-with-backdrop {
+    background: rgba(0, 0, 0, 0.5);
+    padding: 1rem;
+    border-radius: 1rem;
+    backdrop-filter: blur(8px);
+}
+
+/* Animation when positioned */
+.pgh-logo-slide-in-left {
+    animation: slideInFromLeft 0.5s ease-out;
+}
+
+.pgh-logo-slide-in-right {
+    animation: slideInFromRight 0.5s ease-out;
+}
+
+.pgh-logo-slide-in-top {
+    animation: slideInFromTop 0.5s ease-out;
+}
+
+.pgh-logo-slide-in-bottom {
+    animation: slideInFromBottom 0.5s ease-out;
+}
+
+@keyframes slideInFromLeft {
+    from {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideInFromRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideInFromTop {
+    from {
+        transform: translateY(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideInFromBottom {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* Hover effects for positioned logos */
+.pgh-logo-fixed:hover,
+.pgh-logo-sticky-upper-left:hover,
+.pgh-logo-sticky-upper-right:hover {
+    transform: scale(1.1);
+    transition: transform 0.3s ease;
+}
+
+/* Ensure middle positions maintain centering on hover */
+.pgh-logo-upper-middle:hover {
+    transform: translateX(-50%) scale(1.1);
+}
+
+.pgh-logo-lower-middle:hover {
+    transform: translateX(-50%) scale(1.1);
+}
+
+.pgh-logo-middle-left:hover {
+    transform: translateY(-50%) scale(1.1);
+}
+
+.pgh-logo-middle-right:hover {
+    transform: translateY(-50%) scale(1.1);
+}
+
+.pgh-logo-center:hover {
+    transform: translate(-50%, -50%) scale(1.1);
+}

@@ -1,0 +1,488 @@
+﻿@{
+    ViewData["Title"] = "Manage Terminals";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/terminal-management.css" />
+</head>
+
+<body style="
+    background: linear-gradient(135deg, var(--pgh-maroon-dark), var(--pgh-gray-900));
+    min-height: 100vh;
+    color: var(--pgh-white);
+    overflow-x: hidden;
+    ">
+    <div class="pgh-logo-lower-right pgh-logo-floating pgh-logo-offset-lg">
+        <div class="pgh-logo-badge pgh-logo-badge-md pgh-logo-glow">
+            <img src="~/lib/image/pgh logo.png" alt="PGH Logo" class="pgh-logo-image" />
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto p-6">
+
+        <div class="header">
+            <div>
+                <h1>Terminal Management</h1>
+                <p>Create, edit, and manage your queuing terminals and types</p>
+            </div>
+            <button id="btnBackToAdmin" class="btn btn-primary">
+                ← Back to Admin
+            </button>
+        </div>
+
+        <div class="tabs-container card-enter">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="terminals">🖥️ Terminals</button>
+                <button class="tab-btn" data-tab="terminal-types">📋 Terminal Types</button>
+            </div>
+        </div>
+
+        <!-- TERMINALS TAB -->
+        <div id="terminals-tab" class="panel card-enter tab-content active">
+            <div class="panel-header">
+                <h2>Terminals</h2>
+                <button id="btnCreate" class="btn btn-primary">+ Create Terminal</button>
+            </div>
+            <div class="overflow-x-auto">
+                <table id="terminalsTable" class="display" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Terminal Type</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TERMINAL TYPES TAB -->
+        <div id="terminal-types-tab" class="panel card-enter tab-content">
+            <div class="panel-header">
+                <h2>Terminal Types</h2>
+                <button id="btnCreateType" class="btn btn-primary">+ Create Terminal Type</button>
+            </div>
+            <div class="overflow-x-auto">
+                <table id="terminalTypesTable" class="display" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Prefix</th>
+                            <th>Department</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- CREATE / EDIT TERMINAL MODAL -->
+    <div id="modal" class="modal">
+        <div class="modal-overlay" id="modalOverlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Create Terminal</h2>
+                <button class="modal-close" id="modalCancel">&times;</button>
+            </div>
+            <form id="modalForm" class="modal-body">
+                <input type="hidden" id="terminalId" />
+                <div class="form-group">
+                    <label for="terminalName">Terminal Name</label>
+                    <input type="text" id="terminalName" required placeholder="e.g., Counter 1, Service A" />
+                </div>
+                <div class="form-group">
+                    <label for="terminalTypeId">Terminal Type</label>
+                    <select id="terminalTypeId" required>
+                        <option value="">Select Terminal Type...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="terminalStatus">Status</label>
+                    <select id="terminalStatus">
+                        <option value="ACTIVE">🟢 Active</option>
+                        <option value="INACTIVE">🔴 Inactive</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" id="modalCancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Terminal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CREATE / EDIT TERMINAL TYPE MODAL -->
+    <div id="typeModal" class="modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="typeModalTitle">Create Terminal Type</h2>
+                <button class="modal-close" id="typeModalCancel">&times;</button>
+            </div>
+            <form id="typeModalForm" class="modal-body">
+                <input type="hidden" id="typeId" />
+                <div class="form-group">
+                    <label for="typeName">Type Name</label>
+                    <input type="text" id="typeName" required placeholder="e.g., Regular, Priority, Birth Certificate" />
+                </div>
+                <div class="form-group">
+                    <label for="typePrefix">Prefix (Queue Number Prefix)</label>
+                    <input type="text" id="typePrefix" required placeholder="e.g., R, P, B" maxlength="5" style="text-transform: uppercase;" />
+                </div>
+
+                <!-- CHANGED: was text input, now a select populated from API -->
+                <div class="form-group">
+                    <label for="typeDepartmentId">Department</label>
+                    <select id="typeDepartmentId">
+                        <option value="">Select Department...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="typeDescription">Description</label>
+                    <textarea id="typeDescription" rows="3" placeholder="Brief description of this terminal type..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" id="typeModalCancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Terminal Type</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DELETE TERMINAL MODAL -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Delete Terminal</h2>
+                <button class="modal-close" id="deleteCancel">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="delete-message">
+                    Are you sure you want to delete this terminal?<br />
+                    <strong>This action cannot be undone.</strong>
+                </p>
+                <div class="modal-footer">
+                    <button class="btn btn-cancel" id="deleteCancelBtn">Cancel</button>
+                    <button class="btn btn-delete" id="deleteConfirm">Delete Terminal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DELETE TERMINAL TYPE MODAL -->
+    <div id="deleteTypeModal" class="modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Delete Terminal Type</h2>
+                <button class="modal-close" id="deleteTypeCancel">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="delete-message">
+                    Are you sure you want to delete this terminal type?<br />
+                    <strong>This action cannot be undone.</strong><br /><br />
+                    <span style="color: var(--pgh-gold);">
+                        Note: You cannot delete a terminal type that is currently in use by terminals.
+                    </span>
+                </p>
+                <div class="modal-footer">
+                    <button class="btn btn-cancel" id="deleteTypeCancelBtn">Cancel</button>
+                    <button class="btn btn-delete" id="deleteTypeConfirm">Delete Terminal Type</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="message"></div>
+
+    @section Scripts {
+        <script>
+                $(function () {
+                    let deleteId = null;
+                    let deleteTypeId = null;
+                    let terminalTypesCache = [];
+                    let departmentsCache = [];  // ← added
+
+                    // ===== UTILITY FUNCTIONS =====
+                    function showModal(modal) { modal.classList.add('show'); }
+                    function hideModal(modal) { modal.classList.remove('show'); }
+
+                    function showMessage(msg, type = 'success') {
+                        const icons = { success: '✓', error: '✕', info: 'ℹ' };
+                        const toast = $(`<div class="toast ${type}"><span class="toast-icon">${icons[type]}</span>${msg}</div>`);
+                        $('#message').append(toast);
+                        setTimeout(() => toast.addClass('show'), 10);
+                        setTimeout(() => {
+                            toast.addClass('removing');
+                            setTimeout(() => toast.remove(), 300);
+                        }, 4000);
+                    }
+
+                    // ===== TAB SWITCHING =====
+                    $('.tab-btn').on('click', function () {
+                        const targetTab = $(this).data('tab');
+                        $('.tab-btn').removeClass('active');
+                        $(this).addClass('active');
+                        $('.tab-content').removeClass('active');
+                        $(`#${targetTab}-tab`).addClass('active');
+                    });
+
+                    // ===== LOAD TERMINAL TYPES FOR DROPDOWN =====
+                    function loadTerminalTypes() {
+                        $.get('/TerminalManagement/GetTerminalTypesApi').done(function (types) {
+                            terminalTypesCache = types;
+                            const $select = $('#terminalTypeId');
+                            $select.empty().append('<option value="">Select Terminal Type...</option>');
+                            types.forEach(t => {
+                                $select.append(`<option value="${t.id}">${t.name} (${t.prefix})</option>`);
+                            });
+                        }).fail(function () {
+                            showMessage('Failed to load terminal types', 'error');
+                        });
+                    }
+
+                    // ===== LOAD DEPARTMENTS FOR DROPDOWN =====
+                    function loadDepartments() {
+                        $.get('/TerminalManagement/GetDepartmentsApi').done(function (departments) {
+                            departmentsCache = departments;
+                            const $select = $('#typeDepartmentId');
+                            $select.empty().append('<option value="">Select Department...</option>');
+                            departments.forEach(d => {
+                                $select.append(`<option value="${d.id}">${d.departmentName}</option>`);
+                            });
+                        }).fail(function () {
+                            showMessage('Failed to load departments', 'error');
+                        });
+                    }
+
+                    // ===== TERMINALS TABLE =====
+                    const terminalsTable = $('#terminalsTable').DataTable({
+                        serverSide: true,
+                        ajax: { url: '/TerminalManagement/GetPagedApi', dataSrc: 'data' },
+                        columns: [
+                            { data: 'id', visible: false },
+                            { data: 'name' },
+                            {
+                                data: 'terminalTypeName',
+                                render: function (data, type, row) {
+                                    return `<span class="type-badge">${data} <small>(${row.terminalTypePrefix})</small></span>`;
+                                }
+                            },
+                            {
+                                data: 'status',
+                                render: function (data) {
+                                    const statusClass = data === 'ACTIVE' ? 'status-active' : 'status-inactive';
+                                    const statusIcon = data === 'ACTIVE' ? '🟢' : '🔴';
+                                    return `<span class="status-badge ${statusClass}">${statusIcon} ${data}</span>`;
+                                }
+                            },
+                            {
+                                data: null, orderable: false,
+                                render: row => `
+                                    <button class="btn btn-edit editBtn" data-id="${row.id}">Edit</button>
+                                    <button class="btn btn-delete deleteBtn" data-id="${row.id}">Delete</button>
+                                `
+                            }
+                        ],
+                        drawCallback: function () {
+                            $('.editBtn').off().on('click', function () {
+                                const row = terminalsTable.row($(this).closest('tr')).data();
+                                $('#modalTitle').text('Edit ' + row.name);
+                                $('#terminalId').val(row.id);
+                                $('#terminalName').val(row.name);
+                                $('#terminalTypeId').val(row.terminalTypeId);
+                                $('#terminalStatus').val(row.status);
+                                showModal(document.getElementById('modal'));
+                            });
+                            $('.deleteBtn').off().on('click', function () {
+                                deleteId = $(this).data('id');
+                                showModal(document.getElementById('deleteModal'));
+                            });
+                        }
+                    });
+
+                    // ===== TERMINAL TYPES TABLE =====
+                    const terminalTypesTable = $('#terminalTypesTable').DataTable({
+                        serverSide: true,
+                        ajax: { url: '/TerminalManagement/GetTerminalTypesPagedApi', dataSrc: 'data' },
+                        columns: [
+                            { data: 'id', visible: false },
+                            { data: 'name' },
+                            {
+                                data: 'prefix',
+                                render: function (data) {
+                                    return `<span class="prefix-badge">${data}</span>`;
+                                }
+                            },
+                            {
+                                data: 'departmentId',
+                                render: function (data) {
+                                    if (!data) return '<span style="color:var(--pgh-gray-400)">—</span>';
+                                    const dept = departmentsCache.find(d => d.id === data);
+                                    return dept ? dept.departmentName : data;
+                                }
+                            },
+                            { data: 'description' },
+                            {
+                                data: null, orderable: false,
+                                render: row => `
+                                    <button class="btn btn-edit editTypeBtn" data-id="${row.id}">Edit</button>
+                                    <button class="btn btn-delete deleteTypeBtn" data-id="${row.id}">Delete</button>
+                                `
+                            }
+                        ],
+                        drawCallback: function () {
+                            $('.editTypeBtn').off().on('click', function () {
+                                const row = terminalTypesTable.row($(this).closest('tr')).data();
+                                $('#typeModalTitle').text('Edit Terminal Type #' + row.id);
+                                $('#typeId').val(row.id);
+                                $('#typeName').val(row.name);
+                                $('#typePrefix').val(row.prefix);
+                                $('#typeDepartmentId').val(row.departmentId || '');
+                                $('#typeDescription').val(row.description);
+                                showModal(document.getElementById('typeModal'));
+                            });
+                            $('.deleteTypeBtn').off().on('click', function () {
+                                deleteTypeId = $(this).data('id');
+                                showModal(document.getElementById('deleteTypeModal'));
+                            });
+                        }
+                    });
+
+                    // ===== CREATE TERMINAL BUTTON =====
+                    $('#btnCreate').on('click', function () {
+                        $('#modalTitle').text('Create Terminal');
+                        $('#terminalId').val('');
+                        $('#terminalName').val('');
+                        $('#terminalTypeId').val('');
+                        $('#terminalStatus').val('ACTIVE');
+                        showModal(document.getElementById('modal'));
+                    });
+
+                    // ===== CREATE TERMINAL TYPE BUTTON =====
+                    $('#btnCreateType').on('click', function () {
+                        $('#typeModalTitle').text('Create Terminal Type');
+                        $('#typeId').val('');
+                        $('#typeName').val('');
+                        $('#typePrefix').val('');
+                        $('#typeDepartmentId').val('');
+                        $('#typeDescription').val('');
+                        showModal(document.getElementById('typeModal'));
+                    });
+
+                    // ===== SAVE TERMINAL =====
+                    $('#modalForm').on('submit', function (e) {
+                        e.preventDefault();
+                        const id = $('#terminalId').val();
+                        const data = {
+                            name: $('#terminalName').val(),
+                            terminalTypeId: parseInt($('#terminalTypeId').val()),
+                            status: $('#terminalStatus').val()
+                        };
+                        const isEdit = !!id;
+                        const url = isEdit ? `/TerminalManagement/UpdateApi/${id}` : '/TerminalManagement/CreateApi';
+                        const method = isEdit ? 'PUT' : 'POST';
+                        $.ajax({ url, method, contentType: 'application/json', data: JSON.stringify(data) })
+                            .done(function () {
+                                showMessage(`Terminal ${isEdit ? 'updated' : 'created'} successfully`, 'success');
+                                hideModal(document.getElementById('modal'));
+                                terminalsTable.ajax.reload(null, false);
+                                loadTerminalTypes();
+                            }).fail(function (xhr) {
+                                showMessage(xhr.responseJSON?.message || 'Failed to save terminal', 'error');
+                            });
+                    });
+
+                    // ===== SAVE TERMINAL TYPE =====
+                    $('#typeModalForm').on('submit', function (e) {
+                        e.preventDefault();
+                        const id = $('#typeId').val();
+                        const deptVal = $('#typeDepartmentId').val();
+                        const data = {
+                            name: $('#typeName').val(),
+                            prefix: $('#typePrefix').val().toUpperCase(),
+                            departmentId: deptVal ? parseInt(deptVal) : null,
+                            description: $('#typeDescription').val()
+                        };
+                        const isEdit = !!id;
+                        const url = isEdit ? `/TerminalManagement/UpdateTerminalTypeApi/${id}` : '/TerminalManagement/CreateTerminalTypeApi';
+                        const method = isEdit ? 'PUT' : 'POST';
+                        $.ajax({ url, method, contentType: 'application/json', data: JSON.stringify(data) })
+                            .done(function () {
+                                showMessage(`Terminal Type ${isEdit ? 'updated' : 'created'} successfully`, 'success');
+                                hideModal(document.getElementById('typeModal'));
+                                terminalTypesTable.ajax.reload(null, false);
+                                loadTerminalTypes();
+                            }).fail(function (xhr) {
+                                showMessage(xhr.responseJSON?.message || 'Failed to save terminal type', 'error');
+                            });
+                    });
+
+                    // ===== DELETE TERMINAL =====
+                    $('#deleteConfirm').on('click', function () {
+                        if (!deleteId) return;
+                        $.ajax({ url: `/TerminalManagement/DeleteApi/${deleteId}`, method: 'DELETE' })
+                            .done(function () {
+                                showMessage('Terminal deleted successfully', 'success');
+                                hideModal(document.getElementById('deleteModal'));
+                                terminalsTable.ajax.reload(null, false);
+                                deleteId = null;
+                            }).fail(function () {
+                                showMessage('Failed to delete terminal', 'error');
+                            });
+                    });
+
+                    // ===== DELETE TERMINAL TYPE =====
+                    $('#deleteTypeConfirm').on('click', function () {
+                        if (!deleteTypeId) return;
+                        $.ajax({ url: `/TerminalManagement/DeleteTerminalTypeApi/${deleteTypeId}`, method: 'DELETE' })
+                            .done(function () {
+                                showMessage('Terminal Type deleted successfully', 'success');
+                                hideModal(document.getElementById('deleteTypeModal'));
+                                terminalTypesTable.ajax.reload(null, false);
+                                loadTerminalTypes();
+                                deleteTypeId = null;
+                            }).fail(function (xhr) {
+                                showMessage(xhr.responseJSON?.message || 'Failed to delete terminal type', 'error');
+                            });
+                    });
+
+                    // ===== MODAL CLOSE HANDLERS =====
+                    $('#modalCancel, #modalCancelBtn, #modalOverlay').on('click', function () {
+                        hideModal(document.getElementById('modal'));
+                    });
+                    $('#typeModalCancel, #typeModalCancelBtn').on('click', function () {
+                        hideModal(document.getElementById('typeModal'));
+                    });
+                    $('#deleteCancel, #deleteCancelBtn').on('click', function () {
+                        hideModal(document.getElementById('deleteModal'));
+                    });
+                    $('#deleteTypeCancel, #deleteTypeCancelBtn').on('click', function () {
+                        hideModal(document.getElementById('deleteTypeModal'));
+                    });
+
+                    // ===== INITIALIZE =====
+                    loadTerminalTypes();
+                    loadDepartments();
+                });
+
+                $('#btnBackToAdmin').on('click', function () {
+                    window.location.href = '/Admin';
+                });
+        </script>
+    }
+</body>
+</html>

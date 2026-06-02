@@ -1,0 +1,159 @@
+﻿@{
+    ViewData["Title"] = "Admin - Setup";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - Setup</title>
+    <link rel="stylesheet" href="~/css/admin.css" />
+</head>
+
+<body class="min-h-screen">
+    <div class="pgh-logo-lower-right pgh-logo-floating pgh-logo-offset-lg">
+        <div class="pgh-logo-badge pgh-logo-badge-md pgh-logo-glow">
+            <img src="~/lib/image/pgh logo.png" alt="PGH Logo" class="pgh-logo-image" />
+        </div>
+    </div>
+    <div class="max-w-7xl mx-auto p-6">
+
+        <!-- HEADER -->
+        <div class="admin-header">
+            <h1>Admin Console</h1>
+            <nav class="nav-tabs">
+                @if (ViewBag.UserLevel == 1)
+                {
+                    <button id="navSetup" class="nav-tab active">Setup Terminal</button>
+                }
+                <button id="navTerminal" class="nav-tab">Terminal</button>
+                @if (ViewBag.UserLevel == 1)
+                {
+                    <button id="navUsers" class="nav-tab">User Management</button>
+                }
+                <button id="navReports" class="nav-tab">Reports</button>
+                <button id="navQueueList" class="nav-tab">Queue List</button>
+            </nav>
+        </div>
+
+        <main>
+            <!-- SETUP SECTION -->
+            <section id="sectionSetup" class="panel active">
+                <h2>Setup Terminal</h2>
+                <p class="panel-description">
+                    Manage terminals by creating, editing, or deleting them. Access the full Terminal Management interface.
+                </p>
+                <a href="/TerminalManagement" class="section-link">Open Terminal Management →</a>
+            </section>
+
+            <!-- TERMINAL SECTION -->
+            <section id="sectionTerminal" class="panel">
+                <h2>Terminal</h2>
+                <p class="panel-description">
+                    Terminal page responsible for calling and serving the next queue number.
+                </p>
+                <a href="/Terminal" class="section-link">Open Terminal →</a>
+            </section>
+
+            <!-- USER MANAGEMENT SECTION -->
+            <section id="sectionUsers" class="panel">
+                <h2>User Management</h2>
+                <p class="panel-description">
+                    Create, edit, and manage system users. Assign users to terminals and control access.
+                </p>
+                <a href="/UserManagement" class="section-link">Open User Management →</a>
+            </section>
+
+            <!-- REPORTS SECTION -->
+            <section id="sectionReports" class="panel">
+                <h2>Reports</h2>
+                <p class="panel-description">
+                    Access detailed reports and analytics for your queuing system.
+                </p>
+                <a href="/Reports" class="section-link">Open Reports →</a>
+            </section>
+
+            <!-- QUEUE LIST SECTION -->
+            <section id="sectionQueueList" class="panel">
+                <h2>Queue History</h2>
+                <p class="panel-description">
+                    View and filter historical queue data with detailed information about each transaction.
+                </p>
+
+                <!-- FILTERS -->
+                <div class="filters-section">
+                    <div class="filter-group">
+                        <label for="filterStart">Start Date</label>
+                        <input id="filterStart" type="date" />
+                    </div>
+                    <div class="filter-group">
+                        <label for="filterEnd">End Date</label>
+                        <input id="filterEnd" type="date" />
+                    </div>
+                    <div class="filter-group">
+                        <label for="filterTerminal">Terminal</label>
+                        <select id="filterTerminal">
+                            <option value="0">All Terminals</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- CONTROLS BAR -->
+                <div class="controls-bar">
+                    <div class="controls-left">
+                        <div class="page-size-control">
+                            <label for="pageSize">Page size:</label>
+                            <select id="pageSize">
+                                <option value="10">10</option>
+                                <option value="25">25</option>
+                                <option value="50" selected>50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                        <button id="refreshQueue" class="btn btn-secondary">Refresh</button>
+                    </div>
+                    <div class="controls-right">
+                        <div class="pager-info" id="pagerInfo">Loading...</div>
+                        <a id="exportBtn" href="/Admin/ExportQueueReport" class="btn btn-primary">Export CSV</a>
+                    </div>
+                </div>
+
+                <!-- TABLE -->
+                <div class="table-wrapper">
+                    <table id="queueTable" class="queue-table">
+                        <thead>
+                            <tr>
+                                <th>Queue No</th>
+                                <th>Status</th>
+                                <th>Terminal</th>
+                                <th>Start Time</th>
+                                <th>End Time</th>
+                                <th>Date</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="7" style="text-align:center; padding: 2rem; color: var(--pgh-white);">
+                                    Loading queue data...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- PAGINATION -->
+                <div class="pagination">
+                    <button id="prevPage" class="pagination-btn">← Previous</button>
+                    <input id="currentPage" type="number" min="1" value="1" class="pagination-input" />
+                    <button id="nextPage" class="pagination-btn">Next →</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/admin.js"></script>
+</body>
+</html>
